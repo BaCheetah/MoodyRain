@@ -1,0 +1,129 @@
+{
+ "target": "Shaders/HWScripts/CryFX/PostEffectsGame.cfx",
+ "vanilla_sha256": "df9de594287174adb0cc7fb618d5caff6344e55ec9754ae924342b912ff1a444",
+ "anchor": "vtxOutRain SceneRainVS",
+ "ops": [
+  {
+   "at": 9,
+   "remove": 1,
+   "insert": [
+    "\t// MoodyRain: vanilla used phase (time + layer radius) -> every layer slanted in its own direction,",
+    "\t// making the layers readable as separate planes. Common phase for all layers, 1/3 amplitude.",
+    "\tvWVPos.xy += vCone.z * 0.3h * min16float2(sin(g_VS_AnimGenParams.w), cos(g_VS_AnimGenParams.w));"
+   ]
+  },
+  {
+   "at": 37,
+   "remove": 3,
+   "insert": [
+    "\t// MoodyRain: every rain layer is the same cylinder mesh drawn at another radius/height, so all",
+    "\t// layers sample the texture on the same grid and their streaks line up into thick, readable lines.",
+    "\t// Derive a stable per-layer seed from the layer geometry params and decorrelate the layers.",
+    "\tfloat layerSeed  = frac(sin(dot(float2(sceneRainParams0.w, sceneRainParams0.z), float2(12.9898f, 78.233f))) * 43758.5453f);",
+    "\tfloat layerSeed2 = frac(layerSeed * 7.137f + 0.31f);",
+    "\tfloat layerSpeed = 0.88f + 0.24f * layerSeed2;           // +-12% fall speed per layer",
+    "",
+    "\t// Anchor the texture in world space. The cylinder is glued to the camera, so without this the rain",
+    "\t// walks along with the player (no parallax). Projection x uses cone.y, projection z uses cone.x.",
+    "\tconst float3 camP = g_VS_WorldViewPos.xyz;",
+    "\tconst float4 worldOfs = float4(frac(camP.y * 1.5f), frac(camP.z * 1.5f), frac(camP.x * 3.0f), frac(camP.z * 3.0f));",
+    "",
+    "\tconst float rate = sceneRainParams0.x * g_VS_AnimGenParams.z * layerSpeed + sceneRainParams0.y;",
+    "\t// vanilla also scrolled the texture sideways (rate*0.1). On cylinders of different radii that reads as",
+    "\t// walls rotating around the player at different speeds -> removed; wind slant comes from sceneRainMtx.",
+    "\tOUT.baseTC.x += layerSeed  * 7.31f + worldOfs.x;",
+    "\tOUT.baseTC.z += layerSeed2 * 5.17f + worldOfs.z;",
+    "\tOUT.baseTC.y += worldOfs.y;     // vertical fall is done per column in the pixel shader",
+    "\tOUT.baseTC.w += worldOfs.w;",
+    "\t// baseTC2 is unused by vanilla PS -> carry fall phase (frac(R/8), precise) and layer seeds",
+    "\tOUT.baseTC2 = float4(frac(rate * 1.25f / 8.0f), layerSeed, layerSeed2, frac(camP.x * 0.45f) + vCone.x * 0.45f);",
+    "\tOUT.blendWeights.w = frac(camP.y * 0.45f) + vCone.y * 0.45f;   // world depth coords (cycles) for the depth field"
+   ]
+  },
+  {
+   "at": 46,
+   "remove": 0,
+   "insert": [
+    "",
+    "float RainHash11(float n)",
+    "{",
+    "\treturn frac(sin(n * 127.1f) * 43758.5453f);",
+    "}",
+    "",
+    "// MoodyRain: split the streak texture into narrow vertical columns. Every column falls with its own",
+    "// speed (0.75x..1.25x), its own phase and brightness, so drops no longer move as one sliding wall.",
+    "// Two half-offset column grids are cross-faded so column borders never show.",
+    "float SampleRainColumns(float2 tc, float fallPhase, float seed, float fMipBias, float depth)",
+    "{",
+    "\t// MoodyRain: Narrow vertical columns, each with its own fall speed, phase and brightness.",
+    "\t//  - chain breaking: the texture repeats vertically, so drops of one column line up into long dotted",
+    "\t//    lines. Brightness along each column is modulated with periods that are not multiples of the tile.",
+    "\t//  - dropout: ~30% of the columns stay empty.",
+    "\t//  - depth field: the layer wall is treated as a slice through a world-fixed rain volume. 'depth' is the",
+    "\t//    world coordinate along the wall normal; walking forward moves the slice through the volume, so drops",
+    "\t//    fade in and out instead of walking along with the player.",
+    "\tconst float K = 22.0f;                       // columns per texture tile (~11 px wide)",
+    "\tconst float TAU = 6.2831853f;",
+    "\tconst float gradScale = exp2(fMipBias);",
+    "\tconst float2 gx = ddx(tc) * gradScale;       // gradients of the continuous coords -> no seams in mips",
+    "\tconst float2 gy = ddy(tc) * gradScale;",
+    "\tconst float nearW = 1.0f - saturate(fMipBias / 1.5f);   // 1 up close, 0 far away",
+    "\tfloat acc = 0.0f;",
+    "\t[unroll] for (int g = 0; g < 2; g++)",
+    "\t{",
+    "\t\tconst float uk  = tc.x * K + 0.5f * g;",
+    "\t\tconst float col = floor(uk);",
+    "\t\tconst float w   = 1.0f - abs(frac(uk) * 2.0f - 1.0f);",
+    "\t\tconst float h0  = RainHash11(col + seed * 91.7f + g * 17.3f);",
+    "\t\tconst float h1  = RainHash11(col * 1.37f + seed * 13.1f + 5.1f + g * 3.7f);",
+    "\t\tconst float h2  = RainHash11(col * 2.11f + seed * 7.7f + 1.9f + g * 11.1f);",
+    "\t\tconst float h3  = RainHash11(col * 3.07f + seed * 3.3f + 8.3f + g * 5.9f);",
+    "\t\tconst float j   = 5.0f + floor(h0 * 6.999f);            // 5..11 -> 0.625x..1.375x fall speed",
+    "\t\t// fall offset without frac: jumps by the integer j when fallPhase wraps (texture wraps anyway)",
+    "\t\tconst float vv  = tc.y + fallPhase * j + h1 * 3.0f;",
+    "\t\t// chain breaking: frequencies m/j keep the jump of j seamless (phase jumps by integer m)",
+    "\t\tconst float chain = saturate(0.30f + 1.5f * sin(TAU * (vv * 3.0f / j + h0)) * sin(TAU * (vv * 7.0f / j + h2)));",
+    "\t\t// slow per-column fade in/out over time (near only)",
+    "\t\tconst float n   = 1.0f + floor(h1 * 2.999f);",
+    "\t\tconst float pulse = lerp(1.0f, saturate(0.25f + 1.1f * sin(TAU * (fallPhase * n + h2))) * 1.45f, nearW);",
+    "\t\t// depth field (0.7 cycles per metre, own phase per column)",
+    "\t\tconst float dfade = lerp(1.0f, saturate(0.35f + 1.2f * sin(TAU * (depth + h3 * 1.7f + h1))), nearW * 0.85f + 0.15f);",
+    "\t\tconst float alive = step(lerp(0.30f, 0.18f, 1.0f - nearW), h3);   // dropout (fewer gaps far away)",
+    "\t\tconst float chainF = lerp(chain, 0.5f + 0.5f * chain, 0.3f * (1.0f - nearW));   // far: a bit more filled-in noise",
+    "\t\tconst float br  = (0.55f + 0.9f * h2) * pulse * chainF * dfade * alive * 2.4f;",
+    "\t\tacc += w * br * rnRainfallTex.SampleGrad(rnTrilinearWrapSampler, float2(tc.x, vv), gx, gy).x;",
+    "\t}",
+    "\treturn acc;",
+    "}"
+   ]
+  },
+  {
+   "at": 59,
+   "remove": 2,
+   "insert": [
+    "\t// MoodyRain: distant layers should read as haze, not as sharp lines. Blur them via mip bias",
+    "\t// (0 up close, up to 3 mips at ~25 m) and let a bit of the blurred average fill in.",
+    "\tconst float fFar = saturate((log2(max(IN.scaledTCProj.w, 0.01f)) - 1.5f) / 3.2f);",
+    "\tconst float fMipBias = 1.5f * fFar;",
+    "\tOUT.Color.a  = SampleRainColumns(IN.baseTC.xy, IN.baseTC2.x, IN.baseTC2.y, fMipBias, IN.baseTC2.w) * IN.blendWeights.x;",
+    "\tOUT.Color.a += SampleRainColumns(IN.baseTC.zw, IN.baseTC2.x, IN.baseTC2.z + 0.5f, fMipBias, IN.blendWeights.w) * IN.blendWeights.y;"
+   ]
+  },
+  {
+   "at": 71,
+   "remove": 2,
+   "insert": [
+    "\tconst float fallBase = frac(IN.baseTC2.x * 8.0f);   // base fall for the (low-detail) refraction normals",
+    "\tfloat2 refraction = GetXYNormalMap(rnRainfallNormTex, rnTrilinearWrapSampler, IN.baseTC.xy + float2(0.0f, fallBase)) * IN.blendWeights.x;",
+    "\trefraction += GetXYNormalMap(rnRainfallNormTex, rnTrilinearWrapSampler, IN.baseTC.zw + float2(0.0f, fallBase)) * IN.blendWeights.y;"
+   ]
+  },
+  {
+   "at": 74,
+   "remove": 1,
+   "insert": [
+    "\tconst float2 refractionStr = float2(0.1f, 0.2f) * 0.3 * (1.0f - 0.7f * fFar);"
+   ]
+  }
+ ]
+}
