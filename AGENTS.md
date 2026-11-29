@@ -33,7 +33,7 @@ python -I tools/build.py --game "E:\SteamLibrary\steamapps\common\KingdomComeDel
 - **After a game patch**: if `build.py` reports a SHA-256 mismatch, extract the new vanilla `PostEffectsGame.cfx` from `Engine\Shaders.pak`, re-apply the changes manually and regenerate the patch.
 
 ## 5. Version Bump & Release Rules
-- **Last Released Version / Tag**: `v1.0.0`
+- **Last Released Version / Tag**: `v1.0.1`
 - **Version Bump Checklist**: `VERSION`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
 - **Rule 1 — Normal changes**: end the reply with an extremely short `Commit Title:` (≤ 60 chars) and a 1–2 line `Commit Description:`. No release notes unless a release is requested.
 - **Rule 2 — Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
