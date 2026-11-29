@@ -56,10 +56,10 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 ## Installation
 
 1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`).
-2. Run **`Install MoodyRain.bat`** — it adds `engine\MoodyRain.pak` to `Data\pak.cfg` (a backup is kept as `Data\pak.cfg.moodyrain_backup`).
+2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
 
-**Uninstall**: run `Uninstall MoodyRain.bat`. **After a game update**: Steam may restore `pak.cfg` — just run the installer again.
+**Uninstall**: remove that line from `Data\pak.cfg` and delete `Engine\MoodyRain.pak`. **After a game update**: Steam may restore `pak.cfg` — just add the line again.
 
 > MoodyRain overrides engine files, so it is **not** a `Mods\` folder mod — Vortex and the in-game mod list cannot load it. Do not combine it with other mods that replace the rain shader or `PostEffectsGame` (e.g. *Better Rain*).
 
@@ -89,4 +89,4 @@ Without `--modtools` the pak contains the patched `.cfx` only and the game compi
 | `src/shader/ShaderList.txt` | `posteffectsgame` combinations compiled by ShaderCacheGen |
 | `tools/build.py` | Full build: patch, optional ShaderCacheGen, pak + zip |
 | `tools/make_patch.py` | Dev tool: regenerate the patch from a vanilla and a modded `.cfx` |
-| `release/` | Installer, uninstaller and readme shipped in the zip |
+| `release/` | Readme shipped in the zip |

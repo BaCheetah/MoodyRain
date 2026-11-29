@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+- **No Installer Scripts**:
+  - The zip no longer contains `Install MoodyRain.bat` / `Uninstall MoodyRain.bat` (they were flagged by the Nexus Mods virus scan). Install by adding one line to `Data\pak.cfg`, see `README.txt`.
+  - The rain itself is unchanged from 1.0.1.
+
 ## 1.0.1
 - **Procedural Rain Drops**:
   - The tiled streak texture of 1.0.0 is replaced by drops generated in the shader. Every drop has its own random position, length, width and brightness; nothing repeats sideways and there are no dotted lines.
