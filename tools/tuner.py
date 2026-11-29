@@ -29,14 +29,14 @@ RANGES = {
     'MR_DAY_LOG2_NIGHT': (-16, -6), 'MR_DAY_LOG2_DAY': (-12, -2),
     'MR_FADE_INTENSITY': (0.05, 2), 'MR_HEAVY_DRIZZLE': (0.1, 4), 'MR_HEAVY_DOWNPOUR': (2, 16),
     **{'MR_%s_%s' % (k, w): (0, 2) for k in ('DENS', 'SIZE', 'LEN', 'ALPHA') for w in ('DRIZZLE', 'DOWNPOUR')},
-    'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 2), 'MR_FLAT_VANILLA_LIFT': (0, 2),
+    'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6), 'MR_FLAT_VANILLA_LIFT': (0, 2),
     'MR_ALPHA_MASTER': (0, 2), 'MR_DROP_STRENGTH': (0, 6), 'MR_LONG_P': (0, 0.1), 'MR_FLY_P': (0, 0.5),
-    'MR_LIT_MIX': (0, 1), 'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 4),
-    'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 1), 'MR_LIT_AMB_DAY': (0, 1),
+    'MR_LIT_MIX': (0, 1), 'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
+    'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
     'MR_FLAT_CONST': (0, 0.01), 'MR_FLAT_LIGHT_NIGHT': (0, 4), 'MR_FLAT_LIGHT_DAY': (0, 4),
     'MR_FLAT_LUM_NIGHT': (0, 3), 'MR_FLAT_LUM_DAY': (0, 3), 'MR_FLAT_ALPHA_NIGHT': (0, 3),
-    'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3),
+    'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1),
 }
 
 # hover help (German, for the tuning user): what the value does and which way it pushes the look
@@ -81,18 +81,20 @@ HELP = {
                   '0 = „flach“: Regen überall gleichmäßig sichtbar (war zu penetrant).\n'
                   '1 = „lichtgesteuert“: Regen nur sichtbar, wo Licht ist (war fast unsichtbar).\n'
                   'Die FLAT_*-Werte gelten für 0, die LIT_*-Werte für 1.',
-    'MR_LIT_THRESHOLD': 'Lichtgesteuert: Ab welcher relativen Umgebungshelligkeit ein Tropfen als „beleuchtet“ gilt.\n'
-                        '1 = so hell wie der Bilddurchschnitt, 3 = dreimal so hell (Feuer, Laterne, Blitz).\n'
-                        '↓ niedriger: mehr Regen wird hervorgehoben · ↑ nur noch an echten Lichtquellen.',
+    'MR_LIT_THRESHOLD': 'Lichtgesteuert: ab welcher Helligkeit (relativ zum Bilddurchschnitt) ein Tropfen als „beleuchtet“ gilt.\n'
+                        '1 = so hell wie der Durchschnitt, 2 = doppelt so hell (Feuer, Laterne, Blitz, heller Himmel).\n'
+                        '↓ niedriger: mehr Regen wird hervorgehoben · ↑ nur noch an echten Lichtquellen.\n'
+                        'Mit MR_DEBUG_VIEW 1 zeigt die erste Zahl oben links diesen Wert für das Fadenkreuz.',
     'MR_LIT_RANGE': 'Lichtgesteuert: wie viel heller als die Schwelle es sein muss, bis ein Tropfen voll beleuchtet ist.\n'
                     '↓ kleiner: harter Übergang, wenig Licht genügt · ↑ größer: weicher, langsamer Anstieg.',
-    'MR_LIT_GAIN': 'Lichtgesteuert: zusätzliche Helligkeit voll beleuchteter Tropfen.\n'
+    'MR_LIT_GAIN': 'Lichtgesteuert: zusätzliche Helligkeit beleuchteter Tropfen (× lokales Licht).\n'
                    '↑ Tropfen am Feuer, an Laternen und bei Blitzen leuchten stärker auf.',
-    'MR_LIT_BASE': 'Lichtgesteuert: Grundhelligkeit = Umgebungslicht × dieser Wert.\n'
-                   '1 = so hell wie der Hintergrund (kaum Kontrast) · >1 heller als der Hintergrund · <1 dunkle Tropfen.',
-    'MR_LIT_SKY_DIM': 'Lichtgesteuert: wie stark Tropfen vor dem Himmel gedämpft werden '
+    'MR_LIT_BASE': 'Lichtgesteuert: Grundhelligkeit jedes Tropfens = lokales Licht × dieser Wert, gemessen in Einheiten '
+                   'der Bildhelligkeit (wie der flache Look, der sichtbar war).\n'
+                   '↑ hellere Tropfen überall (dunkle Ecken bleiben dunkel) · ↓ dunklere, gräuliche Tropfen.',
+    'MR_LIT_SKY_DIM': 'Lichtgesteuert: wie stark Tropfen vor dem Himmel nicht als „beleuchtet“ zählen '
                       '(der helle bedeckte Himmel ist Hintergrund, keine Lichtquelle).\n'
-                      '0 = Himmel zählt als Licht (weiße Fäden vor dem Himmel) · 1 = vor dem Himmel nie hervorgehoben.',
+                      '0 = Himmel zählt als Licht (helle Fäden vor dem Himmel) · 1 = vor dem Himmel nie hervorgehoben.',
     'MR_LIT_AMB_NIGHT': 'Lichtgesteuert, %s: Grundaufhellung aus der mittleren Szenenhelligkeit.\n'
                         '↑ der Regen wird auch ohne Licht etwas sichtbar.' % _N,
     'MR_LIT_AMB_DAY': 'Lichtgesteuert, %s: Grundaufhellung aus der mittleren Szenenhelligkeit.\n'
@@ -118,6 +120,10 @@ HELP = {
     'MR_FLAT_ALPHA_DAY': 'Flach, %s: Deckkraft der Tropfen.\n↑ sichtbarer (war bei 1,2 sehr penetrant).' % _T,
     'MR_ALPHA_MASTER': 'Gesamt-Deckkraft, wirkt auf alles. 0 = kein Regen, 1 = wie eingestellt.\n'
                        'Gut für den schnellen Vergleich „mehr oder weniger Regen“.',
+    'MR_DEBUG_VIEW': 'Messanzeige: 1 = Fadenkreuz in der Bildmitte und zwei Zahlenzeilen oben links (0 = aus).\n'
+                     'Zeile 1 (grün): Licht relativ zum Bilddurchschnitt · litW (0–1, wie stark „beleuchtet“) · '
+                     'Himmel (0–1) · Tag (0–1).\n'
+                     'Zeile 2: Bloom/avgLum am Kreuz · Bloom-Durchschnitt/avgLum · avgLum×1000 · Regenstärke.',
     'MR_BRIGHT_MASTER': 'Gesamt-Helligkeit der Tropfen, wirkt auf alles.\n'
                         '↓ dunklere, dezentere Tropfen · ↑ hellere. Ändert die Deckkraft nicht.',
 }

@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -89,8 +90,11 @@ def compile_cfxb(modtools, cfx_bytes):
     finally:
         shutil.copyfile(cfg_backup, cfg)
     log = open(os.path.join(modtools, 'shadercachegen.log'), encoding='utf-8', errors='replace').read()
-    if 'error X' in log or not os.path.exists(out):
-        sys.exit('ShaderCacheGen failed - see %s' % os.path.join(modtools, 'shadercachegen.log'))
+    # fxc reports "error X####", dxc reports "hlsl.hlsl:<line>:<col>: error: ..." (and still writes a cfxb)
+    errors = [l for l in log.splitlines() if 'error X' in l or re.search(r'\.hlsl:\d+:\d+: error', l)]
+    if errors or not os.path.exists(out):
+        sys.exit('ShaderCacheGen failed - see %s\n%s' % (os.path.join(modtools, 'shadercachegen.log'),
+                                                         '\n'.join(errors[:10])))
     return open(out, 'rb').read()
 
 
