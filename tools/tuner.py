@@ -36,7 +36,7 @@ RANGES = {
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
     'MR_FLAT_CONST': (0, 0.01), 'MR_FLAT_LIGHT_NIGHT': (0, 4), 'MR_FLAT_LIGHT_DAY': (0, 4),
     'MR_FLAT_LUM_NIGHT': (0, 3), 'MR_FLAT_LUM_DAY': (0, 3), 'MR_FLAT_ALPHA_NIGHT': (0, 3),
-    'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1),
+    'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
 }
 
 # hover help (German, for the tuning user): what the value does and which way it pushes the look
@@ -103,6 +103,15 @@ HELP = {
     'MR_LIT_ALPHA_DAY': 'Lichtgesteuert, %s: Deckkraft unbeleuchteter Tropfen.\n↑ mehr Regen bei Tag.' % _T,
     'MR_LIT_ALPHA_MAX': 'Lichtgesteuert: Deckkraft voll beleuchteter Tropfen (am Feuer, bei Blitzen).\n'
                         '↑ der Regen im Lichtkegel wird kräftiger.',
+    'MR_LIT_SKYLIGHT': 'Lichtgesteuert: Helligkeit der Tropfen durch das Himmelslicht (Anteil der geschätzten '
+                       'Himmelshelligkeit). Das ist der Look, den du beim Blick nach oben auf die Bäume unten '
+                       'gesehen hast, jetzt unabhängig von der Blickrichtung.\n'
+                       '↑ hellere, silbrige Tropfen vor dunklen Objekten · ↓ dezenter. Vor dem Himmel selbst wirken sie kaum.',
+    'MR_SKY_GROUND_RATIO': 'Schätzung der Himmelshelligkeit: wie hell der Boden/die Objekte im Verhältnis zum Himmel sind.\n'
+                           'Richtig eingestellt bleibt die zweite grüne Zahl der Messanzeige beim Hoch- und '
+                           'Geradeausschauen etwa gleich.\n'
+                           '↓ kleiner: Tropfen werden beim Geradeausschauen heller (gegenüber Blick nach oben) · '
+                           '↑ größer: dunkler.',
     'MR_FLAT_VANILLA_LIFT': 'Flach: Vanilla-Aufhellung = Regenstärke × mittlere Helligkeit.\n'
                             'Im Wolkenbruch bis 8× → grauer, penetranter Schleier. 0 = aus, 1 = Vanilla.',
     'MR_FLAT_CONST': 'Flach: konstante Vanilla-Aufhellung, damit man den Regen nachts sieht.\n'
@@ -121,8 +130,9 @@ HELP = {
     'MR_ALPHA_MASTER': 'Gesamt-Deckkraft, wirkt auf alles. 0 = kein Regen, 1 = wie eingestellt.\n'
                        'Gut für den schnellen Vergleich „mehr oder weniger Regen“.',
     'MR_DEBUG_VIEW': 'Messanzeige: 1 = Fadenkreuz in der Bildmitte und zwei Zahlenzeilen oben links (0 = aus).\n'
-                     'Zeile 1 (grün): Licht relativ zum Bilddurchschnitt · litW (0–1, wie stark „beleuchtet“) · '
-                     'Himmel (0–1) · Tag (0–1).\n'
+                     'Zeile 1 (grün): Himmelsanteil im Bild (0–1) · geschätzte Himmelshelligkeit ×1000 '
+                     '(sollte beim Hoch- und Geradeausschauen ähnlich bleiben) · Licht am Kreuz relativ zum '
+                     'Bilddurchschnitt · Tag (0–1).\n'
                      'Zeile 2: Bloom/avgLum am Kreuz · Bloom-Durchschnitt/avgLum · avgLum×1000 · Regenstärke.',
     'MR_BRIGHT_MASTER': 'Gesamt-Helligkeit der Tropfen, wirkt auf alles.\n'
                         '↓ dunklere, dezentere Tropfen · ↑ hellere. Ändert die Deckkraft nicht.',
@@ -389,8 +399,13 @@ class App:
     # ---- data
     def load(self):
         if os.path.exists(self.cfi_path):
-            self.text = open(self.cfi_path, encoding='utf-8').read()
+            # current shader layout with the loose values (new MR_* values appear, removed ones go)
+            self.text, added, dropped = build_dev.merge_tuning(self.release_text,
+                                                               open(self.cfi_path, encoding='utf-8').read())
             src = 'loose %s' % self.cfi_path
+            if added or dropped:
+                src += '  (new: %s, removed: %s - written on the next save/build)' % (
+                    ', '.join(added) or '-', ', '.join(dropped) or '-')
         else:
             self.text = self.release_text
             src = 'no loose .cfi yet - showing release values (Build creates it)'
@@ -440,7 +455,7 @@ class App:
     def do_save(self):
         self.save()
         self.set_status('saved %s' % self.cfi_path)
-        self.write_log('saved .cfi (in game: r_ReloadShaders 1 - if nothing changes, use Build & Install)\n', 'ok')
+        self.write_log('saved .cfi - Build & Install to compile it in, then restart the game\n', 'ok')
 
     def do_release(self):
         for n, r in self.rows.items():

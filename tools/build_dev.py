@@ -1,13 +1,13 @@
 """Dev build with live-tunable look values (never released).
 
 The MoodyRain look values live in one #define block of the shader ("MoodyRain: tuning begin/end"). The dev build
-moves that block into Shaders/HWScripts/CryFX/MoodyRainTuning.cfi and installs it as a LOOSE file next to the game,
-so it can be edited while the game runs and reloaded with r_ReloadShaders (see the in-game steps printed below).
+moves that block into Shaders/HWScripts/CryFX/MoodyRainTuning.cfi, keeps the tuned values in a LOOSE copy of it next to
+the game and compiles them in (the game does not compile shaders itself: edit, rebuild, restart the game).
 
   python -I tools/build_dev.py --game "<game>" --modtools "<KCD2Mod>" [--reset]
       builds dist/dev/Engine/MoodyRain.pak (cfx + cfi + cfxb compiled with the current tuning values) and installs it
-      and the loose MoodyRainTuning.cfi (an existing loose file is kept and compiled in unless --reset). Without live
-      reload: edit the .cfi with the game closed and rerun this.
+      and the loose MoodyRainTuning.cfi (an existing loose file is kept, merged with the current block and compiled
+      in unless --reset). Close the game first, restart it afterwards.
 
   python -I tools/build_dev.py --adopt "<game>/Engine/Shaders/HWScripts/CryFX/MoodyRainTuning.cfi"
       copies the #define values of a tuned .cfi back into src/shader/SceneRain.patch.json (release values).
@@ -38,18 +38,41 @@ def split_tuning(cfx_bytes):
     lines = text.replace('\r\n', '\n').split('\n')
     a = next(i for i, l in enumerate(lines) if l.startswith(BEGIN))
     b = next(i for i, l in enumerate(lines) if l.startswith(END))
-    cfi = ['// MoodyRain dev tuning. Edit, save, then in the console: r_ReloadShaders 1',
+    cfi = ['// MoodyRain dev tuning. Edit, build (MoodyRain Tuner or tools/build_dev.py), restart the game.',
            '// Copy the finished file back with: python -I tools/build_dev.py --adopt <this file>'] + lines[a + 1:b] + ['']
     cfx = lines[:a] + ['#include "MoodyRainTuning.cfi"   // MoodyRain dev build'] + lines[b + 1:]
     return nl.join(cfx).encode('utf-8'), nl.join(cfi).encode('utf-8')
 
 
-def adopt(cfi_path):
+DEV_ONLY = {'MR_DEBUG_VIEW'}   # never adopted into the release (would show the dev view to players)
+
+
+def read_values(text):
     values = {}
-    for l in open(cfi_path, encoding='utf-8').read().splitlines():
+    for l in text.replace('\r\n', '\n').split('\n'):
         m = DEFINE.match(l.strip())
         if m:
             values[m.group(2)] = m.group(3)
+    return values
+
+
+def merge_tuning(release_cfi, loose_cfi):
+    """Release .cfi layout (all current values, comments, order) with the loose file's values where the name still
+    exists. New MR_* values appear with their release value, removed ones disappear. -> (text, added, dropped)"""
+    loose = read_values(loose_cfi)
+    out, names = [], set()
+    for l in release_cfi.replace('\r\n', '\n').split('\n'):
+        m = DEFINE.match(l.strip())
+        if m:
+            names.add(m.group(2))
+            if m.group(2) in loose:
+                l = m.group(1) + loose[m.group(2)] + m.group(4)
+        out.append(l)
+    return '\n'.join(out), sorted(names - set(loose)), sorted(set(loose) - names)
+
+
+def adopt(cfi_path):
+    values = {k: v for k, v in read_values(open(cfi_path, encoding='utf-8').read()).items() if k not in DEV_ONLY}
     patch = json.load(open(PATCH, encoding='utf-8'))
     changed = []
     for op in patch['ops']:
@@ -84,8 +107,14 @@ def main():
         open(loose, 'wb').write(cfi)
         print('- wrote loose %s' % loose)
     else:
-        cfi = open(loose, 'rb').read()   # keep (and compile in) the values tuned so far
+        # keep (and compile in) the values tuned so far, but on the current layout: a value added to the shader since
+        # the loose file was written would otherwise be an undeclared identifier (compile error)
+        text, added, dropped = merge_tuning(cfi.decode('utf-8'), open(loose, encoding='utf-8').read())
+        cfi = text.encode('utf-8')
+        open(loose, 'wb').write(cfi)
         print('- using existing loose %s (--reset overwrites it)' % loose)
+        if added or dropped:
+            print('  merged with the current shader: added %s, dropped %s' % (added or '-', dropped or '-'))
 
     # the game does not compile a missing cfxb itself -> compile with the tuning file next to the mod tools shaders.
     # Includes are compiled into their own binary (moodyraintuning.cfib, like common.cfib in ShadersBin.pak) that the
@@ -113,8 +142,7 @@ def main():
         z.writestr(CFIB, cfib)
     shutil.copyfile(pak, os.path.join(engine, 'MoodyRain.pak'))
     print('- installed dev pak %s' % os.path.join(engine, 'MoodyRain.pak'))
-    print('\nIn game (console): sys_PakPriority 0 ; r_ShadersAllowCompilation 1 ; r_ShadersIgnoreIncludesChanging 0\n'
-          'then after every save of the .cfi: r_ReloadShaders 1')
+    print('- restart the game to see the values')
 
 
 if __name__ == '__main__':
