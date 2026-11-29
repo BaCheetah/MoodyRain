@@ -4,11 +4,10 @@
                            [--modtools "E:/SteamLibrary/steamapps/common/KCD2Mod"]
 
 Steps
-  1. reads the vanilla rain textures (container template) and PostEffectsGame.cfx from your game's paks
-  2. generates the MoodyRain streak textures
-  3. applies src/shader/SceneRain.patch.json to PostEffectsGame.cfx (refuses if your game version differs)
-  4. with --modtools: compiles posteffectsgame.cfxb with the official ShaderCacheGen (recommended)
-  5. writes dist/package/Engine/MoodyRain.pak and dist/MoodyRain-<version>.zip (ready for Nexus Mods)
+  1. reads PostEffectsGame.cfx from your game's Shaders.pak
+  2. applies src/shader/SceneRain.patch.json (refuses if your game version differs)
+  3. with --modtools: compiles posteffectsgame.cfxb with the official ShaderCacheGen (recommended)
+  4. writes dist/package/Engine/MoodyRain.pak and dist/MoodyRain-<version>.zip (ready for Nexus Mods)
 """
 import argparse
 import hashlib
@@ -20,13 +19,10 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
-from src.texture import rain_texture  # noqa: E402
 
 VERSION = open(os.path.join(ROOT, 'VERSION')).read().strip()
 DIST = os.path.join(ROOT, 'dist')
 PKG = os.path.join(DIST, 'package')
-TEX = 'EngineAssets/Textures/Rain/'
 CFX = 'Shaders/HWScripts/CryFX/PostEffectsGame.cfx'
 CFXB = 'Shaders/Cache/D3D12/posteffectsgame.cfxb'
 SHADER_LIST = [  # every posteffectsgame combination the game ships (all of them depend on the patched file)
@@ -106,9 +102,6 @@ def main():
     engine = os.path.join(a.game, 'Engine')
 
     print('MoodyRain %s' % VERSION)
-    print('- textures')
-    diff, ddn, _ = rain_texture.build(read_pak(os.path.join(engine, 'Engine.pak'), TEX + 'rainfall_diff.dds'),
-                                      read_pak(os.path.join(engine, 'Engine.pak'), TEX + 'rainfall_ddn.dds'))
     print('- shader patch')
     cfx = apply_patch(read_pak(os.path.join(engine, 'Shaders.pak'), CFX))
     cfxb = None
@@ -122,8 +115,6 @@ def main():
     os.makedirs(os.path.join(PKG, 'Engine'))
     pak = os.path.join(PKG, 'Engine', 'MoodyRain.pak')
     with zipfile.ZipFile(pak, 'w', zipfile.ZIP_STORED) as z:
-        z.writestr(TEX + 'rainfall_diff.dds', diff)
-        z.writestr(TEX + 'rainfall_ddn.dds', ddn)
         z.writestr(CFX, cfx)
         if cfxb:
             z.writestr(CFXB, cfxb)

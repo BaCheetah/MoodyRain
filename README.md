@@ -4,7 +4,7 @@
 
 **Rain in *Kingdom Come: Deliverance II* that falls like rain — not like a few textured walls sliding around you.**
 
-**MoodyRain** replaces the game's rain streak texture and reworks the `SceneRain` shader so that rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you.
+**MoodyRain** reworks the `SceneRain` shader: instead of a tiled streak texture, every rain drop is generated individually, with its own position, length, speed and brightness. Rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you, and no rain that vanishes in daylight.
 
 ---
 
@@ -21,27 +21,31 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Key Features
 
-### 1. New Streak Texture
-- 197 procedurally placed streaks in three classes: faint mist, soft mid streaks and a few wide, translucent near drops.
-- **Minimum sideways gap** between streaks so tiled copies never merge into thick lines; a fine vertical haze fills the background.
-- Matching refraction normal map.
+### 1. Procedural Rain Drops
+- No streak texture anymore: the shader generates **every drop individually** with a random position, length, width and brightness. Most drops are small, with a few big ones up close.
+- **Motion-blur length**: fast drops leave longer streaks than slow ones, like on a real camera exposure.
+- **Nothing repeats**: every drop has its own hash and nothing tiles sideways, so there are no dotted lines and no thick lines.
+- Far drops are widened to the pixel size instead of flickering, so the background reads as haze.
 
 ### 2. Parallel Rain
 - All layers now lean in the **same** direction (wind), with a third of the vanilla wobble. No more criss-crossing planes.
-- The vanilla sideways texture drift is removed — layers no longer rotate around you.
+- The vanilla sideways drift is removed, so layers no longer rotate around you.
 
 ### 3. World-Anchored Parallax
-- The streak texture is anchored in **world space**: walking sideways, near drops pass you faster than far ones.
+- The rain is anchored in **world space**: walking sideways, near drops pass you faster than far ones.
 - **Depth field**: each layer is treated as a slice through a world-fixed rain volume — walking or riding forward, drops fade in as you reach them and fade out as you pass them.
 
-### 4. Independent Drops
-- The texture is split into narrow columns, each with its **own fall speed (0.625×–1.375×), phase and brightness**, softly cross-faded so no seams show.
-- **Chain breaking**: brightness along each column is modulated with periods that never match the texture repeat, so drops no longer form dotted lines.
-- ~30 % of the columns stay empty up close (fewer in the background), slow per-column fade-in/out near the camera.
-- Every layer gets its own texture offset and a slightly different fall speed (±12 %).
+### 4. Independent Columns
+- The rain is split into narrow columns, each with its **own fall speed (0.625×–1.375×)**, so drops no longer fall in lock-step.
+- Every layer gets its own random seed and a slightly different fall speed (±12 %).
 
-### 5. Atmospheric Distance
-- Distant layers are gently softened and slightly denser, so the background reads as rain haze instead of sharp lines.
+### 5. Light, Day & Night
+- **Drops act like small lenses**: the core picks up the brighter light from above and the rim stays darker, the way a backlit drop looks.
+- **Visible in daylight**: drops are lifted above the brightness of the background, so rain no longer disappears against bright ground and walls.
+- **Darker at dusk and night**: the boost fades with the scene brightness, so rain at night stays subtle.
+
+### 6. Atmospheric Distance
+- Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
 
 ---
 
@@ -63,7 +67,7 @@ This repository contains **only MoodyRain's own code**. Warhorse's shader source
 
 ### Prerequisites
 - *Kingdom Come: Deliverance II* (Steam, PC)
-- Python 3.10+ with `numpy`
+- Python 3.10+ (standard library only)
 - Recommended: the official **KCD2 Mod Tools** (Steam → Library → Tools), run `Tools\ModdingWorkspaceSetup\WorkspaceSetup.exe` once (as admin, choose **Symlink**)
 
 ### Build
@@ -77,9 +81,8 @@ Without `--modtools` the pak contains the patched `.cfx` only and the game compi
 ### Repository Layout
 | Path | Purpose |
 |---|---|
-| `src/texture/rain_texture.py` | Streak texture + normal map generator (BC1 / BC5 encoders in `bc.py`) |
 | `src/shader/SceneRain.patch.json` | Shader patch (MoodyRain lines only) |
 | `src/shader/ShaderList.txt` | `posteffectsgame` combinations compiled by ShaderCacheGen |
-| `tools/build.py` | Full build: textures, patch, optional ShaderCacheGen, pak + zip |
+| `tools/build.py` | Full build: patch, optional ShaderCacheGen, pak + zip |
 | `tools/make_patch.py` | Dev tool: regenerate the patch from a vanilla and a modded `.cfx` |
 | `release/` | Installer, uninstaller and readme shipped in the zip |

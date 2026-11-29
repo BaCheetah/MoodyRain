@@ -1,7 +1,7 @@
 # MoodyRain — Agent Context & Architecture Reference
 
 ## 1. Project Overview
-- **Project**: **MoodyRain**, a rain overhaul for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12): new rain streak texture + reworked `SceneRain` shader (`PostEffectsGame.cfx`).
+- **Project**: **MoodyRain**, a rain overhaul for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12): reworked `SceneRain` shader (`PostEffectsGame.cfx`) with procedural rain drops (no textures).
 - **Active Git Repository Path**: `<repo>`
 - **GitHub URL**: `https://github.com/BaCheetah/MoodyRain`
 - **Nexus Mods**: Kingdom Come: Deliverance II → MoodyRain (manual install, see `release/README.txt`)
@@ -13,10 +13,12 @@
 
 ## 3. How the Mod Works
 - KCD2 loads engine paks listed in `Data\pak.cfg` (pak root is always `engine\`); a pak listed after `engine\shadersbin.pak` overrides `Engine.pak` / `Shaders.pak` / `ShadersBin.pak` entries. `Mods\` folder paks are `data\`-rooted and cannot override engine files → install = `Engine\MoodyRain.pak` + one line `engine\MoodyRain.pak` in `pak.cfg` (`release/Install MoodyRain.bat`).
-- Pak contents: `EngineAssets/Textures/Rain/rainfall_diff.dds` (BC1 sRGB 256², 7 mips), `rainfall_ddn.dds` (BC5 SNORM 256², 7 mips), `Shaders/HWScripts/CryFX/PostEffectsGame.cfx` (patched), optional `Shaders/Cache/D3D12/posteffectsgame.cfxb` (compiled by ShaderCacheGen).
-- The renderer binds `rainfall_diff` / `rainfall_ddn` (not `rainfall.tif` as written in the shader). The game compiles mismatching shaders itself at runtime into `%USERPROFILE%\Saved Games\kingdomcome2\shaders\cache\d3d12` (it ships `dxcompiler.dll`), so `ShaderCache.pak` being opened later does not matter.
-- Vanilla `SceneRain`: one cylinder mesh drawn per layer (`sceneRainParams0.w` = radius, `.z` = height), two planar projections (`baseTC.xy` = cone.y plane at 1.5×, `baseTC.zw` = cone.x plane at 3×, weights `blendWeights.xy`). `baseTC2` is unused by the vanilla PS → MoodyRain uses it for `frac(R/8)` fall phase, layer seeds and a depth coordinate (`blendWeights.w` = second depth coordinate). Never change the `vtxOutRain` struct.
-- Do **not** use a cylindrical (`atan2`) unwrap with world anchoring: `dot(cameraPos, tangent)` has an angular derivative of `|cameraPos|` → texture collapses (tried in dev v4, rain vanished).
+- Pak contents: `Shaders/HWScripts/CryFX/PostEffectsGame.cfx` (patched), optional `Shaders/Cache/D3D12/posteffectsgame.cfxb` (compiled by ShaderCacheGen). No textures: the drops are procedural (`SampleRainColumns`). The vanilla `rainfall_diff` / `rainfall_ddn` stay bound but are not sampled.
+- The game compiles mismatching shaders itself at runtime into `%USERPROFILE%\Saved Games\kingdomcome2\shaders\cache\d3d12` (it ships `dxcompiler.dll`), so `ShaderCache.pak` being opened later does not matter.
+- Vanilla `SceneRain`: one cylinder mesh drawn per layer (`sceneRainParams0.w` = radius, `.z` = height), two planar projections (cone.y plane at 1.5×, cone.x plane at 3×). Those world-axis projections leak forward motion into sideways drift on diagonals, so MoodyRain passes the raw cylinder coordinates (`baseTC.xyz`, metres) and `baseTC2` = (`frac(R/8)` fall phase, layer seeds). The PS projects onto 16 world-fixed sectors (each onto its own tangent, even/odd slots, `RAIN_S` = 2.1 tiles/m) and anchors with `dot(camP, tangent)`. That is safe because the tangent is constant per sector; a per-pixel tangent (cylindrical unwrap) is not. Never change the `vtxOutRain` struct.
+- Drops: columns (four overlapping grids with K = 22/17/27/31 per tile, so no vertical strip is fed by a single speed stream) × cells (C=6 per tile), at most one drop per cell, integer hash (`RainHashU`). The fall offset jumps by the integer `j` when `fallPhase = frac(R/8)` wraps, so every per-cell hash must be periodic in `C*j` cells or drops pop. Same for the world anchor: horizontal offsets wrap every `RAIN_WRAP` = 64 tiles and the column hash is periodic in `K*64` columns; vertical offsets are not wrapped. A `frac()` wrap of 1 tile re-rolls all drops (dev v18: drops jumped back and forth).
+- Day/night: `dayW` comes from the adapted luminance (`rnHDRToneMapTex.x`, `(log2 + 5) / 4`, squared). The visibility boost and opacity lerp between night and day values. `rnHDRFinalBloomTex` is blurred, so the "lens" only bends the light lookup; it cannot refract the scene itself.
+- Do **not** use a cylindrical (`atan2`) unwrap with world anchoring: `dot(cameraPos, tangent)` has an angular derivative of `|cameraPos|` → the pattern collapses (tried in dev v4, rain vanished).
 
 ## 4. Build Pipeline
 ```powershell

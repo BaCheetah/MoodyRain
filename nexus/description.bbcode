@@ -2,7 +2,7 @@
 
 [size=4][b]Description[/b][/size]
 [size=3][color=#D4D4D8]Rain that falls like rain - not like a few textured walls sliding around you.
-MoodyRain replaces the rain streak texture and reworks the SceneRain shader, so rain finally has depth, randomness and parallax.[/color][/size]
+MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every rain drop is generated individually. Rain finally has depth, randomness and parallax, and stays visible in daylight.[/color][/size]
 
 [size=4][b]The Problem[/b][/size]
 [size=3][color=#D4D4D8]Vanilla rain is a handful of cylinders drawn around the camera, all wearing the same streak texture:
@@ -15,11 +15,13 @@ MoodyRain replaces the rain streak texture and reworks the SceneRain shader, so 
 
 [size=4][b]Features[/b][/size]
 [size=3][color=#D4D4D8][list]
-[*][b]New streak texture[/b] - faint mist, soft mid streaks and a few wide translucent near drops, spaced so tiled copies never merge into thick lines.
+[*][b]Procedural drops[/b] - every drop has its own position, length, width and brightness. Nothing repeats, no dotted lines.
+[*][b]Motion-blur length[/b] - fast drops leave longer streaks than slow ones.
 [*][b]Parallel rain[/b] - all layers share one wind slant, no more criss-crossing planes. The vanilla sideways drift is removed.
 [*][b]World-anchored parallax[/b] - walk sideways and near drops pass you faster than far ones.
 [*][b]Depth field[/b] - walking or riding forward, drops fade in as you reach them and fade out as you pass them.
-[*][b]Independent drops[/b] - every narrow column of rain has its own fall speed, phase and brightness. No more dotted lines.
+[*][b]Independent columns[/b] - every narrow column of rain falls with its own speed.
+[*][b]Day & night[/b] - drops are lit like small lenses and lifted above the background, so rain is visible by day and stays subtle at dusk and night.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
 [/list][/color][/size]
 
@@ -46,5 +48,5 @@ MoodyRain replaces the rain streak texture and reworks the SceneRain shader, so 
 [/list][/color][/size]
 
 [size=4][b]Source & Credits[/b][/size]
-[size=3][color=#D4D4D8]Texture generator, shader patch and build pipeline: [url=https://github.com/BaCheetah/MoodyRain]github.com/BaCheetah/MoodyRain[/url]
+[size=3][color=#D4D4D8]Shader patch and build pipeline: [url=https://github.com/BaCheetah/MoodyRain]github.com/BaCheetah/MoodyRain[/url]
 Built with the official KCD2 Mod Tools. Kingdom Come: Deliverance II and its shaders are by Warhorse Studios.[/color][/size]
