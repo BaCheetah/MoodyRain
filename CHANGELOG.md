@@ -17,3 +17,6 @@
   - Drops are lifted above the background brightness so rain stays visible in daylight; the boost fades at dusk and night.
 - **Atmospheric Distance**:
   - Distant drops are softer and slightly denser for a hazy background.
+- **Rain That Ebbs & Fly-By Drops**:
+  - When the rain ends, the drops thin out and fade with the engine's rain intensity instead of being cut off.
+  - Running or galloping forward, a few drops stream past the camera from the point of travel (subtle, grows with speed).

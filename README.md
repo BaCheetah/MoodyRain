@@ -47,6 +47,10 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 ### 6. Atmospheric Distance
 - Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
 
+### 7. Rain That Ebbs & Fly-By Drops
+- **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
+- **Fly-by drops**: running or galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that grows with your speed.
+
 ---
 
 ## Installation
