@@ -9,6 +9,7 @@ import argparse
 import os
 import queue
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -22,6 +23,7 @@ import build_dev  # noqa: E402
 DEFAULT_GAME = r'E:\SteamLibrary\steamapps\common\KingdomComeDeliverance2'
 DEFAULT_MODTOOLS = r'E:\SteamLibrary\steamapps\common\KCD2Mod'
 BUILD_DEV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_dev.py')
+BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')
 GAME_EXE = 'KingdomCome.exe'
 
 # slider ranges (min, max); values typed into the box may go beyond, the slider then widens
@@ -320,9 +322,7 @@ class App:
         self.rows, self.saved, self.busy = {}, {}, False
         self.log_q = queue.Queue()
 
-        cfx = build.apply_patch(build.read_pak(os.path.join(game, 'Engine', 'Shaders.pak'), build.CFX))
-        self.release_text = build_dev.split_tuning(cfx)[1].decode('utf-8')
-        self.release = {it[1]: it[2] for it in parse_cfi(self.release_text) if it[0] == 'define'}
+        self.load_release()
 
         root.title('MoodyRain Tuner')
         root.configure(bg=BG)
@@ -333,6 +333,12 @@ class App:
         self.load()
         self.poll_log()
         self.poll_game()
+
+    def load_release(self):
+        """Release values = the tuning block of the current SceneRain.patch.json (re-read after Adopt)."""
+        cfx = build.apply_patch(build.read_pak(os.path.join(self.game, 'Engine', 'Shaders.pak'), build.CFX))
+        self.release_text = build_dev.split_tuning(cfx)[1].decode('utf-8')
+        self.release = {it[1]: it[2] for it in parse_cfi(self.release_text) if it[0] == 'define'}
 
     def style(self):
         s = ttk.Style(self.root)
@@ -367,7 +373,7 @@ class App:
         self.button(bar, 'Save .cfi only', self.do_save).pack(side='left', padx=(8, 0))
         self.button(bar, 'Undo unsaved', self.load).pack(side='left', padx=(8, 0))
         self.button(bar, 'All release values', self.do_release).pack(side='left', padx=(8, 0))
-        self.button(bar, '\u2713  Adopt into patch', self.do_adopt).pack(side='right')
+        self.button(bar, '\u2713  Adopt & install release', self.do_adopt).pack(side='right')
 
         body = tk.Frame(self.root, bg=BG, padx=20, pady=12)
         body.pack(fill='both', expand=True)
@@ -474,28 +480,65 @@ class App:
                  'Building dev pak (ShaderCacheGen, ~1 min)...')
 
     def do_adopt(self):
-        if not messagebox.askyesno('Adopt into patch', 'Write the current values into src/shader/SceneRain.patch.json '
-                                   '(the release shader)?'):
+        """Values -> SceneRain.patch.json, then build the release pak (build.py) and install it in the game."""
+        if not messagebox.askyesno(
+                'Adopt into patch', 'Write the current values into src/shader/SceneRain.patch.json (the release '
+                'shader), build the release pak and install it in the game?\n\n'
+                'The game then runs the release version (the dev pak is replaced).'):
             return
+        if game_running():
+            return messagebox.showwarning('Game is running', 'Close KCD2 first: the pak is locked while it runs.')
         self.save()
-        self.run([sys.executable, '-I', BUILD_DEV, '--adopt', self.cfi_path], 'Adopting values into the patch...')
+        self.run([[sys.executable, '-I', BUILD_DEV, '--adopt', self.cfi_path],
+                  [sys.executable, '-I', BUILD, '--game', self.game, '--modtools', self.modtools],
+                  self.install_release],
+                 'Adopting values, building and installing the release pak (~1 min)...',
+                 on_success=self.after_adopt)
 
-    def run(self, cmd, msg):
+    def install_release(self):
+        src = os.path.join(build.PKG, 'Engine', 'MoodyRain.pak')
+        dst = os.path.join(self.game, 'Engine', 'MoodyRain.pak')
+        shutil.copyfile(src, dst)
+        lines = ['- installed release pak %s\n' % dst]
+        cfg = open(os.path.join(self.game, 'Data', 'pak.cfg'), encoding='utf-8', errors='replace').read()
+        if 'engine\\moodyrain.pak' not in cfg.lower():
+            lines.append('WARNING: Data\\pak.cfg has no line engine\\MoodyRain.pak - the game will not load it\n')
+        return lines
+
+    def after_adopt(self):
+        self.load_release()
+        self.load()
+        self.set_status('release pak installed with the adopted values - start the game')
+
+    def run(self, steps, msg, on_success=None):
+        """Run steps in order (command lists or Python callables returning log lines); stop at the first failure."""
+        if isinstance(steps[0], str):
+            steps = [steps]
         self.busy = True
         self.set_status(msg)
-        self.write_log('\n$ %s\n' % ' '.join(os.path.basename(c) if i < 2 else c for i, c in enumerate(cmd)))
 
         def work():
-            try:
-                p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                     encoding='utf-8', errors='replace', cwd=build.ROOT,
-                                     creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-                for line in p.stdout:
-                    self.log_q.put((line, None))
-                self.log_q.put(('done', p.wait()))
-            except Exception as e:  # noqa: BLE001
-                self.log_q.put(('%s\n' % e, None))
-                self.log_q.put(('done', 1))
+            code = 0
+            for step in steps:
+                try:
+                    if callable(step):
+                        for line in step() or []:
+                            self.log_q.put((line, None))
+                        continue
+                    self.log_q.put(('\n$ %s\n' % ' '.join(os.path.basename(c) if i < 2 else c
+                                                          for i, c in enumerate(step)), None))
+                    p = subprocess.Popen(step, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                         encoding='utf-8', errors='replace', cwd=build.ROOT,
+                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                    for line in p.stdout:
+                        self.log_q.put((line, None))
+                    code = p.wait()
+                except Exception as e:  # noqa: BLE001
+                    self.log_q.put(('%s\n' % e, None))
+                    code = 1
+                if code:
+                    break
+            self.log_q.put(('done', (code, on_success)))
         threading.Thread(target=work, daemon=True).start()
 
     def poll_log(self):
@@ -504,9 +547,12 @@ class App:
                 line, code = self.log_q.get_nowait()
                 if line == 'done':
                     self.busy = False
+                    code, on_success = code
                     if code == 0:
                         self.write_log('\u2714 done\n', 'ok')
                         self.set_status('done - start the game and look at the rain')
+                        if on_success:
+                            on_success()
                     else:
                         self.write_log('\u2716 failed (exit %s)\n' % code, 'err')
                         self.set_status('failed - see log')

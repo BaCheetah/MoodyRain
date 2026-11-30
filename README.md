@@ -65,6 +65,30 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ---
 
+## Performance & Tested Setup
+
+MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). No FPS numbers have been measured yet; reports with your GPU and resolution are welcome.
+
+**Developed and tested on**
+| | |
+|---|---|
+| GPU | NVIDIA GeForce RTX 5070 Ti |
+| Resolution | 2560 × 1440, DLSS upscaling + DLSS Frame Generation |
+| Game | KCD2 1.5.6, Volumetric Effects on Ultra |
+
+---
+
+## Recommended Mod Combos
+
+| Mod | Why | Notes |
+|---|---|---|
+| **Bohemian Skies – Volumetric Clouds** | Sharper, lit volumetric clouds; a great sky above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Below "Experimental" Volumetric Effects the game renders clouds at 1/4 resolution: `r_VolumetricClouds = 1` in `user.cfg` switches to 1/2 resolution (costs FPS). |
+| **KCD2 Frame Generation** (DLSS 4 / Frame Generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
+
+**Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.
+
+---
+
 ## Source Code & How to Build Yourself
 
 This repository contains **only MoodyRain's own code**. Warhorse's shader source is never stored here: the shader change ships as [`src/shader/SceneRain.patch.json`](src/shader/SceneRain.patch.json), which references the original lines only by position (pinned by the SHA-256 of the vanilla file) and contains just the new lines. The build reads the original file from *your* game installation.
@@ -72,7 +96,7 @@ This repository contains **only MoodyRain's own code**. Warhorse's shader source
 ### Prerequisites
 - *Kingdom Come: Deliverance II* (Steam, PC)
 - Python 3.10+ (standard library only)
-- Recommended: the official **KCD2 Mod Tools** (Steam → Library → Tools), run `Tools\ModdingWorkspaceSetup\WorkspaceSetup.exe` once (as admin, choose **Symlink**)
+- Required: the official **KCD2 Mod Tools** (Steam → Library → Tools), run `Tools\ModdingWorkspaceSetup\WorkspaceSetup.exe` once (as admin, choose **Symlink**)
 
 ### Build
 ```powershell
@@ -80,7 +104,7 @@ python -I tools/build.py --game "C:\Program Files (x86)\Steam\steamapps\common\K
 ```
 Output: `dist/package/` (unpacked release) and `dist/MoodyRain-<version>.zip`.
 
-Without `--modtools` the pak contains the patched `.cfx` only and the game compiles the rest itself.
+The game does not compile shaders itself: without the compiled `posteffectsgame.cfxb` it shows the vanilla rain, so `--modtools` is required.
 
 ### Repository Layout
 | Path | Purpose |
@@ -89,4 +113,6 @@ Without `--modtools` the pak contains the patched `.cfx` only and the game compi
 | `src/shader/ShaderList.txt` | `posteffectsgame` combinations compiled by ShaderCacheGen |
 | `tools/build.py` | Full build: patch, optional ShaderCacheGen, pak + zip |
 | `tools/make_patch.py` | Dev tool: regenerate the patch from a vanilla and a modded `.cfx` |
-| `release/` | Readme shipped in the zip |
+| `tools/build_dev.py` | Dev build with the look values in a loose, tunable `MoodyRainTuning.cfi` |
+| `tools/tuner.py` / `MoodyRain Tuner.cmd` | Slider GUI for the look values: build, install, adopt into the release patch |
+| `release/` | Readme shipped in the zip (as `MoodyRain_README.txt`, next to `MoodyRain_CHANGELOG.md`) |
