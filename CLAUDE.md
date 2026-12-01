@@ -1,11 +1,10 @@
-# MoodyRain — Agent Context & Architecture Reference
+# MoodyRain
 
 ## 1. Project Overview
 - **Project**: **MoodyRain**, a rain overhaul for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12): reworked `SceneRain` shader (`PostEffectsGame.cfx`) with procedural rain drops (no textures).
-- **Active Git Repository Path**: `<repo>`
-- **GitHub URL**: `https://github.com/BaCheetah/MoodyRain`
+- **GitHub**: `BaCheetah/MoodyRain`
 - **Nexus Mods**: Kingdom Come: Deliverance II → MoodyRain (manual install, see `release/README.txt`, shipped as `MoodyRain_README.txt`)
-- **Communication Language**: German (concise, GitHub-flavored Markdown, clickable file links).
+- Code, comments and docs in English.
 
 ## 2. Copyright Rule (IMPORTANT)
 - **Never commit Warhorse source or game files** (no `.cfx`, `.cfxb`, `.dds` from the game, no paks). The shader change lives only in `src/shader/SceneRain.patch.json` (positions + SHA-256 of the vanilla file + MoodyRain lines). `tools/make_patch.py` asserts this structure.
@@ -42,12 +41,11 @@ python -I tools/build.py --game "E:\SteamLibrary\steamapps\common\KingdomComeDel
   - `python -I tools/build_dev.py --game <game> --modtools <KCD2Mod> [--reset]`: the dev cfx `#include`s `MoodyRainTuning.cfi` instead of the block. The loose `<game>\Engine\Shaders\HWScripts\CryFX\MoodyRainTuning.cfi` holds the tuned values (created from the release block; kept on rebuild unless `--reset`, merged with the current block via `merge_tuning`: new values get their release value, removed ones are dropped). The values are compiled in by ShaderCacheGen; the dev pak ships cfx + cfi + cfxb + **`moodyraintuning.cfib`** (the include's own binary, referenced by the cfxb; without it the whole `PostEffectsGame` fails: black scene, only the HUD). Close the game first (the pak is locked).
   - Edit → build → restart the game; live reload does not work (see section 3).
   - `--adopt <cfi>` writes the tuned values into `SceneRain.patch.json` (release), except dev-only values (`DEV_ONLY`: `MR_DEBUG_VIEW`, always 0 in the release). Afterwards build and install the release pak (`build.py` + copy `dist\package\Engine\MoodyRain.pak`).
-  - **Tuner GUI**: `MoodyRain Tuner.cmd` (or `python -I tools/tuner.py [--game ..] [--modtools ..]`): sliders for every `MR_*` value with release value + reset per row, German hover help per value, Build & Install (runs `build_dev.py`, refuses while `KingdomCome.exe` runs), Save .cfi only, All release values, Adopt & install release (`build_dev.py --adopt` → `build.py` → copies `dist\package\Engine\MoodyRain.pak` into the game, warns if `pak.cfg` lacks the line; the game then runs the release pak).
-  - **Adding a value**: add the `#define` to the block and use it in the shader, add `RANGES` (slider range) and `HELP` (German hover text: what it does, ↑/↓ effect) in `tools/tuner.py`, regenerate the patch, build the dev pak.
+  - **Tuner GUI**: `MoodyRain Tuner.cmd` (or `python -I tools/tuner.py [--game ..] [--modtools ..]`): sliders for every `MR_*` value with release value + reset per row, hover help per value, Build & Install (runs `build_dev.py`, refuses while `KingdomCome.exe` runs), Save .cfi only, All release values, Adopt & install release (`build_dev.py --adopt` → `build.py` → copies `dist\package\Engine\MoodyRain.pak` into the game, warns if `pak.cfg` lacks the line; the game then runs the release pak).
+  - **Adding a value**: add the `#define` to the block and use it in the shader, add `RANGES` (slider range) and `HELP` (hover text: what it does, ↑/↓ effect) in `tools/tuner.py`, regenerate the patch, build the dev pak.
 - **After a game patch**: if `build.py` reports a SHA-256 mismatch, extract the new vanilla `PostEffectsGame.cfx` from `Engine\Shaders.pak`, re-apply the changes manually and regenerate the patch.
 
-## 5. Version Bump & Release Rules
+## 5. Versions & Releases
 - **Last Released Version / Tag**: `v1.0.2`
 - **Version Bump Checklist**: `VERSION`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
-- **Rule 1 — Normal changes**: end the reply with an extremely short `Commit Title:` (≤ 60 chars) and a 1–2 line `Commit Description:`. No release notes unless a release is requested.
-- **Rule 2 — Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
+- **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.

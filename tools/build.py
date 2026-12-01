@@ -43,7 +43,7 @@ def apply_patch(vanilla_bytes):
     patch = json.load(open(os.path.join(ROOT, 'src', 'shader', 'SceneRain.patch.json'), encoding='utf-8'))
     if hashlib.sha256(vanilla_bytes).hexdigest() != patch['vanilla_sha256']:
         sys.exit('PostEffectsGame.cfx of your game differs from the version MoodyRain was made for.\n'
-                 'The game was probably patched - the shader patch needs to be updated (see AGENTS.md).')
+                 'The game was probably patched - the shader patch needs to be updated (see CLAUDE.md).')
     text = vanilla_bytes.decode('utf-8')
     nl = '\r\n' if '\r\n' in text else '\n'
     lines = text.replace('\r\n', '\n').split('\n')
