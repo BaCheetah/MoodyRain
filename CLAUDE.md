@@ -5,6 +5,7 @@
 - **GitHub**: `BaCheetah/MoodyRain`
 - **Nexus Mods**: Kingdom Come: Deliverance II → MoodyRain (manual install, see `release/README.txt`, shipped as `MoodyRain_README.txt`)
 - Code, comments and docs in English.
+- **Public repo, pseudonymous**: commit as `BaCheetah <bacheetah@proton.me>` (set in the repo's local git config). Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 
 ## 2. Copyright Rule (IMPORTANT)
 - **Never commit Warhorse source or game files** (no `.cfx`, `.cfxb`, `.dds` from the game, no paks). The shader change lives only in `src/shader/SceneRain.patch.json` (positions + SHA-256 of the vanilla file + MoodyRain lines). `tools/make_patch.py` asserts this structure.
@@ -16,6 +17,8 @@
 - The game does **not** compile shader scripts itself (no runtime fallback compile was observed; `r_ReloadShaders` / loose files have no visible effect), so every look change needs a ShaderCacheGen build.
 - Vanilla `SceneRain`: one cylinder mesh drawn per layer (`sceneRainParams0.w` = radius, `.z` = height), two planar projections (cone.y plane at 1.5×, cone.x plane at 3×). Those world-axis projections leak forward motion into sideways drift on diagonals, so MoodyRain passes the raw cylinder coordinates (`baseTC.xyz`, metres) and `baseTC2` = (`frac(R/8)` fall phase, layer seeds). The PS projects onto 32 world-fixed sectors (each onto its own tangent, even/odd slots, `RAIN_S` = 2.1 tiles/m) and anchors with `dot(camP, tangent)`. That is safe because the tangent is constant per sector; a per-pixel tangent (cylindrical unwrap) is not. Never change the `vtxOutRain` struct.
 - Drops: columns (four overlapping grids with K = 22/17/27/31 per tile, so no vertical strip is fed by a single speed stream) × cells (C=6 per tile), at most one drop per cell, integer hash (`RainHashU`). The fall offset jumps by the integer `j` when `fallPhase = frac(R/8)` wraps, so every per-cell hash must be periodic in `C*j` cells or drops pop. Same for the world anchor: horizontal offsets wrap every `RAIN_WRAP` = 64 tiles and the column hash is periodic in `K*64` columns; vertical offsets are not wrapped. A `frac()` wrap of 1 tile re-rolls all drops (dev v18: drops jumped back and forth).
+- Height fade: vanilla `fAtten` ramped alpha linearly over the cylinder height (`blendWeights.z`: 1 bottom, 0.5 at eye level, 0 top) → drops vanished when looking up. MoodyRain uses a flat `MR_ATTEN_LEVEL` and fades only the top `MR_TOP_FADE` share (and the very bottom).
+- Occlusion leak: `rnRainDistOccTex` is low-res, sampled bilinear and holds an unnormalised sum (≫ 1 where the ray reaches open air) → indoors the rain bled around windows onto walls. MoodyRain clamps each tap and takes the min of 5 taps (`MR_OCC_ERODE` map texels, size via `GetDimensions`).
 - Day/night: `dayW` comes from the adapted luminance (`rnHDRToneMapTex.x`, `(log2 + 12) / 5`, squared). Measured log2 in rain: night ~-12.3, dusk / forest -11.8..-9.4, overcast day -7.8..-6.5 (the old `+5` offset kept every rain day at the night values). The visibility boost and opacity lerp between night and day values. `rnHDRFinalBloomTex` is blurred, so the "lens" only bends the light lookup; it cannot refract the scene itself.
 - Lighting (`MR_LIT_MIX` blends two looks):
   - Flat (0): vanilla `p1.y * avgLum` (up to 8× avgLum in a downpour) + constant `0.002` (≈10× avgLum at night) + day boost → visible but grey and penetrant.
@@ -31,8 +34,9 @@
 
 ## 4. Build Pipeline
 ```powershell
-python -I tools/build.py --game "E:\SteamLibrary\steamapps\common\KingdomComeDeliverance2" --modtools "E:\SteamLibrary\steamapps\common\KCD2Mod"
+python -I tools/build.py --game "<game>" --modtools "<KCD2Mod>"
 ```
+- `<game>` = KCD2 game folder, `<KCD2Mod>` = KCD2 Mod Tools folder; the local paths are in `CLAUDE.local.md` (gitignored).
 - Output: `dist\package\` + `dist\MoodyRain-<VERSION>.zip` (Nexus upload). `--modtools` is required (no cfxb = vanilla rain in game). The zip root holds `MoodyRain_README.txt` + `MoodyRain_CHANGELOG.md` (prefixed: users extract it into the game folder). `compile_cfxb` restores the vanilla `PostEffectsGame.cfx` in the mod tools after every compile.
 - `--modtools` needs the KCD2 Mod Tools with game paks linked (`Tools\ModdingWorkspaceSetup\WorkspaceSetup.exe`, admin, Symlink). The build swaps in `tools/shadercachegen_system.cfg`, writes `USER_ShaderCacheGen\shaders\ShaderList.txt` (16 `posteffectsgame` entries) and runs `ShaderCacheGen.exe /PrecacheShaderList -remoteShaderCompilerIp 127.0.0.1` in the mod tools root (Smart App Control must allow it).
 - **Shader changes**: edit a full local copy of the patched `.cfx`, then regenerate the patch: `python -I tools/make_patch.py <vanilla.cfx> <modded.cfx>`. Comments in new lines start with `MoodyRain:`.

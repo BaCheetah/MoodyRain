@@ -39,6 +39,7 @@ RANGES = {
     'MR_FLAT_CONST': (0, 0.01), 'MR_FLAT_LIGHT_NIGHT': (0, 4), 'MR_FLAT_LIGHT_DAY': (0, 4),
     'MR_FLAT_LUM_NIGHT': (0, 3), 'MR_FLAT_LUM_DAY': (0, 3), 'MR_FLAT_ALPHA_NIGHT': (0, 3),
     'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
+    'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
 }
 
 # hover help (German, for the tuning user): what the value does and which way it pushes the look
@@ -72,6 +73,15 @@ HELP = {
     'MR_DROP_STRENGTH': 'Grundstärke (Deckung) der normalen Tropfen, noch vor allen anderen Faktoren.\n'
                         'Wirkt wie „Alpha master“, aber nicht auf die Vorbeiflug-Tropfen.\n'
                         '↑ kräftigere Tropfen (sehr hohe Werte machen sie hart und voll deckend).',
+    'MR_ATTEN_LEVEL': 'Deckkraft der Tropfen über die Höhe der Regenzylinder, unabhängig vom Blickwinkel.\n'
+                      'Vanilla blendete linear (unten 1, Augenhöhe 0,5, oben 0) → nach oben schauen ließ Tropfen verschwinden.\n'
+                      '↑ kräftiger in jedem Winkel · ↓ durchsichtiger.',
+    'MR_TOP_FADE': 'Anteil der Zylinderhöhe, über den die Tropfen zum oberen Rand hin ausblenden.\n'
+                   '↓ klein: auch steil nach oben voller Regen, der Rand kann hart sichtbar werden.\n'
+                   '↑ 1 = alter Vanilla-Verlauf (nach oben immer dünner).',
+    'MR_OCC_ERODE': 'Regen-Verdeckung (Dächer, Wände): schrumpft den „freien“ Bereich der grob aufgelösten\n'
+                    'Verdeckungskarte um so viele ihrer Texel. Gegen Regen, der in Häusern um Fenster/Türen auf die Wand läuft.\n'
+                    '0 = Vanilla · ↑ weniger Überstand, aber Regen endet etwas vor Fenster- und Dachkanten.',
     'MR_LONG_P': 'Anteil seltener langer Glanzstreifen (3–5× länger, etwas heller). 0,015 = 1,5 % der Tropfen.\n'
                  'Nur tagsüber, beim Wolkenbruch voll, bei Niesel 30 %. 0 = keine.',
     'MR_FLY_P': 'Vorbeiflug-Tropfen beim Rennen/Galopp (strömen aus der Fahrtrichtung auf die Kamera zu).\n'

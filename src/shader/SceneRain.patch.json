@@ -49,7 +49,7 @@
     "#define MR_DAY_LOG2_NIGHT     (-12.0f)",
     "#define MR_DAY_LOG2_DAY       (-7.0f)",
     "// rain intensity (engine factor sceneRainParams1.y): fade-out end, drizzle and downpour",
-    "#define MR_FADE_INTENSITY     0.273f",
+    "#define MR_FADE_INTENSITY     0.117f",
     "#define MR_HEAVY_DRIZZLE      0.8f",
     "#define MR_HEAVY_DOWNPOUR     8.0f",
     "#define MR_DENS_DRIZZLE       0.5f",
@@ -62,6 +62,11 @@
     "#define MR_ALPHA_DOWNPOUR     1.1f",
     "// drops",
     "#define MR_DROP_STRENGTH      2.088f",
+    "// view-angle independent drop level over the cylinder height and the share of the top that fades out",
+    "#define MR_ATTEN_LEVEL        0.6f",
+    "#define MR_TOP_FADE           0.25f",
+    "// rain occlusion (roofs, walls): shrink the free area of the low-res occlusion map by this many of its texels",
+    "#define MR_OCC_ERODE          1.5f",
     "#define MR_LONG_P             0.0116f",
     "#define MR_FLY_P              0.101f",
     "#define MR_CORE_BRIGHT        1.052f",
@@ -69,18 +74,18 @@
     "// look mix: 0 = flat look (vanilla brightness lift), 1 = light-driven only",
     "#define MR_LIT_MIX            1.0f",
     "// light-driven look (light relative to the screen average, brightness in units of the adapted luminance)",
-    "#define MR_LIT_THRESHOLD      1.01f",
-    "#define MR_LIT_RANGE          3.287f",
-    "#define MR_LIT_GAIN           3.44f",
+    "#define MR_LIT_THRESHOLD      0.76f",
+    "#define MR_LIT_RANGE          4.199f",
+    "#define MR_LIT_GAIN           4.08f",
     "#define MR_LIT_BASE           1.5f",
-    "#define MR_LIT_SKY_DIM        0.6f",
-    "#define MR_LIT_AMB_NIGHT      0.402f",
-    "#define MR_LIT_AMB_DAY        0.198f",
+    "#define MR_LIT_SKY_DIM        0.66f",
+    "#define MR_LIT_AMB_NIGHT      1.668f",
+    "#define MR_LIT_AMB_DAY        1.35f",
     "// sky light: drops lit by the (estimated) sky brightness, the same whether you look up or ahead",
-    "#define MR_LIT_SKYLIGHT       0.25f",
+    "#define MR_LIT_SKYLIGHT       0.204f",
     "#define MR_SKY_GROUND_RATIO   0.03f",
-    "#define MR_LIT_ALPHA_NIGHT    0.3f",
-    "#define MR_LIT_ALPHA_DAY      0.35f",
+    "#define MR_LIT_ALPHA_NIGHT    0.384f",
+    "#define MR_LIT_ALPHA_DAY      0.472f",
     "#define MR_LIT_ALPHA_MAX      0.9f",
     "// flat look",
     "#define MR_FLAT_VANILLA_LIFT  1.0f",
@@ -289,6 +294,17 @@
    ]
   },
   {
+   "at": 57,
+   "remove": 1,
+   "insert": [
+    "\t// MoodyRain: vanilla faded the alpha linearly over the cylinder height (1 at the bottom, 0.5 at eye level, 0 at the",
+    "\t// top), so the drops thinned out when looking up and got denser when looking down. Flat level instead, faded only",
+    "\t// near the top edge (hides the cut-off cylinder) and the very bottom.",
+    "\tconst float hW = saturate(IN.blendWeights.z);   // 0 top .. 1 bottom",
+    "\tconst float fAtten = fSoftIsec * MR_ATTEN_LEVEL * saturate(hW / MR_TOP_FADE) * saturate(10.0f * (1.0f - hW));"
+   ]
+  },
+  {
    "at": 59,
    "remove": 3,
    "insert": [
@@ -374,6 +390,25 @@
    "at": 64,
    "remove": 1,
    "insert": []
+  },
+  {
+   "at": 66,
+   "remove": 1,
+   "insert": [
+    "\t// MoodyRain: the occlusion map is low resolution, filtered bilinear and holds an unnormalised sum along the view",
+    "\t// ray (far above 1 where the ray reaches open air). Filtering spread \"free\" well onto nearby walls, so indoors the",
+    "\t// rain leaked around windows and doors. Clamp every tap and keep the minimum of a small cross of taps",
+    "\t// (MR_OCC_ERODE texels of the map): the free area no longer grows past its edge.",
+    "\tfloat occW, occH;",
+    "\trnRainDistOccTex.GetDimensions(occW, occH);",
+    "\tconst float2 occD = MR_OCC_ERODE / float2(max(occW, 1.0f), max(occH, 1.0f));",
+    "\tfloat occ = saturate(rnRainDistOccTex.SampleLevel(rnTrilinearClampSampler, tcProj, 0.0f).x);",
+    "\tocc = min(occ, saturate(rnRainDistOccTex.SampleLevel(rnTrilinearClampSampler, tcProj + float2( occD.x,  occD.y), 0.0f).x));",
+    "\tocc = min(occ, saturate(rnRainDistOccTex.SampleLevel(rnTrilinearClampSampler, tcProj + float2(-occD.x,  occD.y), 0.0f).x));",
+    "\tocc = min(occ, saturate(rnRainDistOccTex.SampleLevel(rnTrilinearClampSampler, tcProj + float2( occD.x, -occD.y), 0.0f).x));",
+    "\tocc = min(occ, saturate(rnRainDistOccTex.SampleLevel(rnTrilinearClampSampler, tcProj + float2(-occD.x, -occD.y), 0.0f).x));",
+    "\tOUT.Color.a *= occ;"
+   ]
   },
   {
    "at": 70,
