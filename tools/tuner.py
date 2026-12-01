@@ -29,8 +29,8 @@ GAME_EXE = 'KingdomCome.exe'
 # slider ranges (min, max); values typed into the box may go beyond, the slider then widens
 RANGES = {
     'MR_DAY_LOG2_NIGHT': (-16, -6), 'MR_DAY_LOG2_DAY': (-12, -2),
-    'MR_FADE_INTENSITY': (0.05, 2), 'MR_HEAVY_DRIZZLE': (0.1, 4), 'MR_HEAVY_DOWNPOUR': (2, 16),
-    **{'MR_%s_%s' % (k, w): (0, 2) for k in ('DENS', 'SIZE', 'LEN', 'ALPHA') for w in ('DRIZZLE', 'DOWNPOUR')},
+    'MR_FADE_INTENSITY': (0.05, 2), 'MR_HEAVY_DRIZZLE': (0.05, 2), 'MR_HEAVY_RAIN': (0.2, 4), 'MR_HEAVY_DOWNPOUR': (2, 16),
+    **{'MR_%s_%s' % (k, w): (0, 2) for k in ('DENS', 'SIZE', 'LEN', 'ALPHA') for w in ('DRIZZLE', 'RAIN', 'DOWNPOUR')},
     'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6), 'MR_FLAT_VANILLA_LIFT': (0, 2),
     'MR_ALPHA_MASTER': (0, 2), 'MR_DROP_STRENGTH': (0, 6), 'MR_LONG_P': (0, 0.1), 'MR_FLY_P': (0, 0.5),
     'MR_LIT_MIX': (0, 1), 'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
@@ -55,13 +55,22 @@ HELP = {
                          '↑ höher: der Regen verschwindet früher (vor dem Regengeräusch).\n'
                          '↓ niedriger: der Regen bleibt bis kurz vor Schluss voll und hört dann abrupter auf.',
     'MR_HEAVY_DRIZZLE': 'Regenstärke, die als „Niesel“ gilt. Darunter gelten die *_DRIZZLE-Werte voll.\n'
-                        'Gemessen: Beginn 0,36–0,49 · Niesel 0,65–1,6 · Regen 4–5,7 · Wolkenbruch ≈ 8.\n'
+                        'Wert = 8 × Regenintensität. Gezeichnet ab ≈ 0,16 · MoodyWeather-Niesel 0,12–0,24 ·\n'
+                        'leichter Regen ≈ 0,8 · Regen 4–5,7 · Wolkenbruch ≈ 8.\n'
                         '↑ höher: auch leichter Regen sieht nach Niesel aus.',
+    'MR_HEAVY_RAIN': 'Mittlerer Ankerpunkt: Regenstärke für „leichten Regen“ (*_RAIN-Werte). Zwischen den drei Ankern\n'
+                     'wird logarithmisch übergeblendet, so lässt sich das obere Ende ändern, ohne Niesel zu verschieben.\n'
+                     'Standard 0,8 (= Intensität 0,1).',
     'MR_HEAVY_DOWNPOUR': 'Regenstärke, ab der volle Wolkenbruch-Werte (*_DOWNPOUR) gelten. Dazwischen logarithmisch.\n'
                          '↓ niedriger: normaler Regen (4–5) wirkt schon wie ein Wolkenbruch.',
     'MR_DENS_DRIZZLE': 'Tropfendichte bei Niesel (1 = Grunddichte, etwa jede dritte Zelle ein Tropfen).\n'
+                       'Zwischen den Ankern wächst die Dichte geometrisch (gleicher Faktor je Verdopplung der Regenstärke).\n'
                        '↑ mehr Tropfen · ↓ spärlicher. Ab ≈ 3 voll (jede Zelle belegt).',
+    'MR_DENS_RAIN': 'Tropfendichte bei leichtem Regen (Anker MR_HEAVY_RAIN).\n↑ mehr Tropfen · ↓ spärlicher.',
     'MR_DENS_DOWNPOUR': 'Tropfendichte beim Wolkenbruch (1 = Grunddichte).\n↑ mehr Tropfen · ↓ spärlicher.',
+    'MR_SIZE_RAIN': 'Tropfengröße bei leichtem Regen.\n↑ mehr dicke, helle Tropfen · ↓ feiner.',
+    'MR_LEN_RAIN': 'Streifenlänge bei leichtem Regen.\n↑ lange Fäden · ↓ kurze Striche.',
+    'MR_ALPHA_RAIN': 'Deckkraft-Faktor bei leichtem Regen.\n↑ sichtbarer · ↓ durchsichtiger.',
     'MR_SIZE_DRIZZLE': 'Tropfengröße bei Niesel: skaliert Breite, Länge und Helligkeit der Einzeltropfen.\n'
                        '↓ feiner, zarter Niesel · ↑ mehr große Tropfen (pro Tropfen gedeckelt).',
     'MR_SIZE_DOWNPOUR': 'Tropfengröße beim Wolkenbruch.\n↑ mehr dicke, helle Tropfen · ↓ feiner.',
