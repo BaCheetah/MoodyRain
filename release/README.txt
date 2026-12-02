@@ -1,8 +1,10 @@
 MoodyRain - rain that falls like rain, for Kingdom Come: Deliverance II
 https://github.com/BaCheetah/MoodyRain
 
-Best together with its sister mod MoodyWeather (weather changes and drizzle on grey days):
+Best together with its sister mods MoodyWeather (weather changes and drizzle on grey days) and
+MoodyClouds (volumetric clouds). All three work on their own:
 https://github.com/BaCheetah/MoodyWeather
+https://github.com/BaCheetah/MoodyClouds
 
 INSTALL
   1. Extract this zip into your KCD2 game folder (the folder that contains Bin, Data and Engine),

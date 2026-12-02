@@ -15,6 +15,8 @@
   - Inside houses the rain no longer bleeds around windows and doors onto the walls.
 - **Performance**:
   - Rain pixels hidden behind geometry skip the drop generation.
+- **Sister Mods**:
+  - Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather) (weather changes, drizzle) and [MoodyClouds](https://github.com/BaCheetah/MoodyClouds) (volumetric clouds); all three work on their own.
 
 ## 1.0.2
 - **No Installer Scripts**:

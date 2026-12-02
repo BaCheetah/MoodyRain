@@ -6,7 +6,7 @@
 
 **MoodyRain** reworks the `SceneRain` shader: instead of a tiled streak texture, every rain drop is generated individually, with its own position, length, speed and brightness. Rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you, and no rain that vanishes in daylight.
 
-> **Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather)**, a weather director that gives the game believable weather changes and real drizzle on grey days. MoodyRain draws that drizzle as fine, sparse rain. Both work on their own.
+> **Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather)** (believable weather changes and real drizzle on grey days, which MoodyRain draws as fine, sparse rain) and **[MoodyClouds](https://github.com/BaCheetah/MoodyClouds)** (volumetric clouds that read as real weather). All three work on their own.
 
 ---
 
@@ -94,7 +94,7 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 | Mod | Why | Notes |
 |---|---|---|
 | **[MoodyWeather](https://github.com/BaCheetah/MoodyWeather)** (sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
-| **Bohemian Skies – Volumetric Clouds** | Sharper, lit volumetric clouds; a great sky above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Below "Experimental" Volumetric Effects the game renders clouds at 1/4 resolution: `r_VolumetricClouds = 1` in `user.cfg` switches to 1/2 resolution (costs FPS). |
+| **[MoodyClouds](https://github.com/BaCheetah/MoodyClouds)** (sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
 | **KCD2 Frame Generation** (DLSS 4 / Frame Generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
 
 **Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.

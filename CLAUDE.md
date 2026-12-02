@@ -56,6 +56,6 @@ python -I tools/build.py --game "<game>" --modtools "<KCD2Mod>"
 - **After a game patch**: if `build.py` reports a SHA-256 mismatch, extract the new vanilla `PostEffectsGame.cfx` from `Engine\Shaders.pak`, re-apply the changes manually and regenerate the patch.
 
 ## 5. Versions & Releases
-- **Last Released Version / Tag**: `v1.0.2`
+- **Last Released Version / Tag**: `v1.1.0`
 - **Version Bump Checklist**: `VERSION`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
 - **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
