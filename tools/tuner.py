@@ -1,6 +1,7 @@
 """MoodyRain Tuner: sliders for the dev tuning values + one-click dev build (never released).
 
   python -I tools/tuner.py [--game "<KCD2>"] [--modtools "<KCD2Mod>"]
+  --game and --modtools default to the environment variables KCD2_GAME and KCD2_MODTOOLS.
 
 Edits the loose <game>/Engine/Shaders/HWScripts/CryFX/MoodyRainTuning.cfi and runs tools/build_dev.py, which compiles
 the values into the dev pak and installs it. Close the game before building (the pak is locked while it runs).
@@ -20,8 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import build_dev  # noqa: E402
 
-DEFAULT_GAME = r'E:\SteamLibrary\steamapps\common\KingdomComeDeliverance2'
-DEFAULT_MODTOOLS = r'E:\SteamLibrary\steamapps\common\KCD2Mod'
+# folders: --game / --modtools, else the environment variables (set once with setx, see CLAUDE.md)
+GAME_ENV, MODTOOLS_ENV = 'KCD2_GAME', 'KCD2_MODTOOLS'
 BUILD_DEV = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_dev.py')
 BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py')
 GAME_EXE = 'KingdomCome.exe'
@@ -33,6 +34,7 @@ RANGES = {
     **{'MR_%s_%s' % (k, w): (0, 2) for k in ('DENS', 'SIZE', 'LEN', 'ALPHA') for w in ('DRIZZLE', 'RAIN', 'DOWNPOUR')},
     'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6),
     'MR_ALPHA_MASTER': (0, 2), 'MR_DROP_STRENGTH': (0, 6), 'MR_LONG_P': (0, 0.1), 'MR_FLY_P': (0, 0.5),
+    'MR_FLY_START': (0, 20), 'MR_FLY_FULL': (2, 30), 'MR_FLY_CURVE': (0.5, 4),
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
@@ -40,102 +42,110 @@ RANGES = {
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
 }
 
-# hover help (German, for the tuning user): what the value does and which way it pushes the look
-_N, _T = 'nachts', 'tagsüber'
+# hover help: what the value does and which way it pushes the look
+_N, _T = 'at night', 'by day'
 HELP = {
-    'MR_DAY_LOG2_NIGHT': 'Wo „Nacht“ endet: log2 der mittleren Szenenhelligkeit, bis zu der volle Nachtwerte gelten.\n'
-                         'Gemessen im Regen: Nacht ≈ −12,3 · Dämmerung/Wald −11,8 … −9,4 · Regentag −7,8 … −6,5.\n'
-                         '↑ höher: auch hellere Szenen (Dämmerung, Wald) bekommen noch den Nacht-Look.',
-    'MR_DAY_LOG2_DAY': 'Wo „Tag“ beginnt: ab dieser Helligkeit gelten volle Tageswerte, dazwischen wird übergeblendet.\n'
-                       '↓ niedriger: der Tag-Look setzt schon in der Dämmerung ein.\n'
-                       '↑ höher: auch ein Regentag bleibt teilweise beim Nacht-Look.',
-    'MR_FADE_INTENSITY': 'Ausklingen: unter dieser Regenstärke (Engine-Faktor) dünnt der Regen aus und blendet weg.\n'
-                         '↑ höher: der Regen verschwindet früher (vor dem Regengeräusch).\n'
-                         '↓ niedriger: der Regen bleibt bis kurz vor Schluss voll und hört dann abrupter auf.',
-    'MR_HEAVY_DRIZZLE': 'Regenstärke, die als „Niesel“ gilt. Darunter gelten die *_DRIZZLE-Werte voll.\n'
-                        'Wert = 8 × Regenintensität. Gezeichnet ab ≈ 0,16 · MoodyWeather-Niesel 0,12–0,24 ·\n'
-                        'leichter Regen ≈ 0,8 · Regen 4–5,7 · Wolkenbruch ≈ 8.\n'
-                        '↑ höher: auch leichter Regen sieht nach Niesel aus.',
-    'MR_HEAVY_RAIN': 'Mittlerer Ankerpunkt: Regenstärke für „leichten Regen“ (*_RAIN-Werte). Zwischen den drei Ankern\n'
-                     'wird logarithmisch übergeblendet, so lässt sich das obere Ende ändern, ohne Niesel zu verschieben.\n'
-                     'Standard 0,8 (= Intensität 0,1).',
-    'MR_HEAVY_DOWNPOUR': 'Regenstärke, ab der volle Wolkenbruch-Werte (*_DOWNPOUR) gelten. Dazwischen logarithmisch.\n'
-                         '↓ niedriger: normaler Regen (4–5) wirkt schon wie ein Wolkenbruch.',
-    'MR_DENS_DRIZZLE': 'Tropfendichte bei Niesel (1 = Grunddichte, etwa jede dritte Zelle ein Tropfen).\n'
-                       'Zwischen den Ankern wächst die Dichte geometrisch (gleicher Faktor je Verdopplung der Regenstärke).\n'
-                       '↑ mehr Tropfen · ↓ spärlicher. Ab ≈ 3 voll (jede Zelle belegt).',
-    'MR_DENS_RAIN': 'Tropfendichte bei leichtem Regen (Anker MR_HEAVY_RAIN).\n↑ mehr Tropfen · ↓ spärlicher.',
-    'MR_DENS_DOWNPOUR': 'Tropfendichte beim Wolkenbruch (1 = Grunddichte).\n↑ mehr Tropfen · ↓ spärlicher.',
-    'MR_SIZE_RAIN': 'Tropfengröße bei leichtem Regen.\n↑ mehr dicke, helle Tropfen · ↓ feiner.',
-    'MR_LEN_RAIN': 'Streifenlänge bei leichtem Regen.\n↑ lange Fäden · ↓ kurze Striche.',
-    'MR_ALPHA_RAIN': 'Deckkraft-Faktor bei leichtem Regen.\n↑ sichtbarer · ↓ durchsichtiger.',
-    'MR_SIZE_DRIZZLE': 'Tropfengröße bei Niesel: skaliert Breite, Länge und Helligkeit der Einzeltropfen.\n'
-                       '↓ feiner, zarter Niesel · ↑ mehr große Tropfen (pro Tropfen gedeckelt).',
-    'MR_SIZE_DOWNPOUR': 'Tropfengröße beim Wolkenbruch.\n↑ mehr dicke, helle Tropfen · ↓ feiner.',
-    'MR_LEN_DRIZZLE': 'Streifenlänge (Bewegungsunschärfe) bei Niesel. Niesel fällt langsamer → kürzer.\n'
-                      '↑ längere Fäden · ↓ eher Punkte.',
-    'MR_LEN_DOWNPOUR': 'Streifenlänge beim Wolkenbruch.\n↑ lange Fäden · ↓ kurze Striche.',
-    'MR_ALPHA_DRIZZLE': 'Deckkraft-Faktor bei Niesel (wirkt zusätzlich zu den Look-Werten).\n↑ sichtbarer · ↓ durchsichtiger.',
-    'MR_ALPHA_DOWNPOUR': 'Deckkraft-Faktor beim Wolkenbruch.\n↑ sichtbarer · ↓ durchsichtiger.',
-    'MR_DROP_STRENGTH': 'Grundstärke (Deckung) der normalen Tropfen, noch vor allen anderen Faktoren.\n'
-                        'Wirkt wie „Alpha master“, aber nicht auf die Vorbeiflug-Tropfen.\n'
-                        '↑ kräftigere Tropfen (sehr hohe Werte machen sie hart und voll deckend).',
-    'MR_ATTEN_LEVEL': 'Deckkraft der Tropfen über die Höhe der Regenzylinder, unabhängig vom Blickwinkel.\n'
-                      'Vanilla blendete linear (unten 1, Augenhöhe 0,5, oben 0) → nach oben schauen ließ Tropfen verschwinden.\n'
-                      '↑ kräftiger in jedem Winkel · ↓ durchsichtiger.',
-    'MR_TOP_FADE': 'Anteil der Zylinderhöhe, über den die Tropfen zum oberen Rand hin ausblenden.\n'
-                   '↓ klein: auch steil nach oben voller Regen, der Rand kann hart sichtbar werden.\n'
-                   '↑ 1 = alter Vanilla-Verlauf (nach oben immer dünner).',
-    'MR_OCC_ERODE': 'Regen-Verdeckung (Dächer, Wände): schrumpft den „freien“ Bereich der grob aufgelösten\n'
-                    'Verdeckungskarte um so viele ihrer Texel. Gegen Regen, der in Häusern um Fenster/Türen auf die Wand läuft.\n'
-                    '0 = Vanilla · ↑ weniger Überstand, aber Regen endet etwas vor Fenster- und Dachkanten.',
-    'MR_LONG_P': 'Anteil seltener langer Glanzstreifen (3–5× länger, etwas heller). 0,015 = 1,5 % der Tropfen.\n'
-                 'Nur tagsüber, beim Wolkenbruch voll, bei Niesel 30 %. 0 = keine.',
-    'MR_FLY_P': 'Vorbeiflug-Tropfen beim Rennen/Galopp (strömen aus der Fahrtrichtung auf die Kamera zu).\n'
-                '↑ mehr · 0 = aus. Wirkt erst ab Trab-Geschwindigkeit.',
-    'MR_CORE_BRIGHT': 'Helligkeit der Tropfenmitte (Linsen-Effekt: Licht von oben im Kern).\n'
-                      '↑ hellerer, glänzender Kern · 1 = flach.',
-    'MR_RIM_BRIGHT': 'Helligkeit des Tropfenrands.\n↓ dunklerer Rand → mehr Kontur und Plastizität · 1 = flach.',
-    'MR_LIT_THRESHOLD': 'Lichtgesteuert: ab welcher Helligkeit (relativ zum Bilddurchschnitt) ein Tropfen als „beleuchtet“ gilt.\n'
-                        '1 = so hell wie der Durchschnitt, 2 = doppelt so hell (Feuer, Laterne, Blitz, heller Himmel).\n'
-                        '↓ niedriger: mehr Regen wird hervorgehoben · ↑ nur noch an echten Lichtquellen.\n'
-                        'Mit MR_DEBUG_VIEW 1 zeigt die erste Zahl oben links diesen Wert für das Fadenkreuz.',
-    'MR_LIT_RANGE': 'Lichtgesteuert: wie viel heller als die Schwelle es sein muss, bis ein Tropfen voll beleuchtet ist.\n'
-                    '↓ kleiner: harter Übergang, wenig Licht genügt · ↑ größer: weicher, langsamer Anstieg.',
-    'MR_LIT_GAIN': 'Lichtgesteuert: zusätzliche Helligkeit beleuchteter Tropfen (× lokales Licht).\n'
-                   '↑ Tropfen am Feuer, an Laternen und bei Blitzen leuchten stärker auf.',
-    'MR_LIT_BASE': 'Lichtgesteuert: Grundhelligkeit jedes Tropfens = lokales Licht × dieser Wert, gemessen in Einheiten '
-                   'der Bildhelligkeit (wie der flache Look, der sichtbar war).\n'
-                   '↑ hellere Tropfen überall (dunkle Ecken bleiben dunkel) · ↓ dunklere, gräuliche Tropfen.',
-    'MR_LIT_SKY_DIM': 'Lichtgesteuert: wie stark Tropfen vor dem Himmel nicht als „beleuchtet“ zählen '
-                      '(der helle bedeckte Himmel ist Hintergrund, keine Lichtquelle).\n'
-                      '0 = Himmel zählt als Licht (helle Fäden vor dem Himmel) · 1 = vor dem Himmel nie hervorgehoben.',
-    'MR_LIT_AMB_NIGHT': 'Lichtgesteuert, %s: Grundaufhellung aus der mittleren Szenenhelligkeit.\n'
-                        '↑ der Regen wird auch ohne Licht etwas sichtbar.' % _N,
-    'MR_LIT_AMB_DAY': 'Lichtgesteuert, %s: Grundaufhellung aus der mittleren Szenenhelligkeit.\n'
-                      '↑ der Regen wird auch ohne Licht etwas sichtbar.' % _T,
-    'MR_LIT_ALPHA_NIGHT': 'Lichtgesteuert, %s: Deckkraft unbeleuchteter Tropfen.\n↑ mehr Regen im Dunkeln.' % _N,
-    'MR_LIT_ALPHA_DAY': 'Lichtgesteuert, %s: Deckkraft unbeleuchteter Tropfen.\n↑ mehr Regen bei Tag.' % _T,
-    'MR_LIT_ALPHA_MAX': 'Lichtgesteuert: Deckkraft voll beleuchteter Tropfen (am Feuer, bei Blitzen).\n'
-                        '↑ der Regen im Lichtkegel wird kräftiger.',
-    'MR_LIT_SKYLIGHT': 'Lichtgesteuert: Helligkeit der Tropfen durch das Himmelslicht (Anteil der geschätzten '
-                       'Himmelshelligkeit). Das ist der Look, den du beim Blick nach oben auf die Bäume unten '
-                       'gesehen hast, jetzt unabhängig von der Blickrichtung.\n'
-                       '↑ hellere, silbrige Tropfen vor dunklen Objekten · ↓ dezenter. Vor dem Himmel selbst wirken sie kaum.',
-    'MR_SKY_GROUND_RATIO': 'Schätzung der Himmelshelligkeit: wie hell der Boden/die Objekte im Verhältnis zum Himmel sind.\n'
-                           'Richtig eingestellt bleibt die zweite grüne Zahl der Messanzeige beim Hoch- und '
-                           'Geradeausschauen etwa gleich.\n'
-                           '↓ kleiner: Tropfen werden beim Geradeausschauen heller (gegenüber Blick nach oben) · '
-                           '↑ größer: dunkler.',
-    'MR_ALPHA_MASTER': 'Gesamt-Deckkraft, wirkt auf alles. 0 = kein Regen, 1 = wie eingestellt.\n'
-                       'Gut für den schnellen Vergleich „mehr oder weniger Regen“.',
-    'MR_DEBUG_VIEW': 'Messanzeige: 1 = Fadenkreuz in der Bildmitte und zwei Zahlenzeilen oben links (0 = aus).\n'
-                     'Zeile 1 (grün): Himmelsanteil im Bild (0–1) · geschätzte Himmelshelligkeit ×1000 '
-                     '(sollte beim Hoch- und Geradeausschauen ähnlich bleiben) · Licht am Kreuz relativ zum '
-                     'Bilddurchschnitt · Tag (0–1).\n'
-                     'Zeile 2: Bloom/avgLum am Kreuz · Bloom-Durchschnitt/avgLum · avgLum×1000 · Regenstärke.',
-    'MR_BRIGHT_MASTER': 'Gesamt-Helligkeit der Tropfen, wirkt auf alles.\n'
-                        '↓ dunklere, dezentere Tropfen · ↑ hellere. Ändert die Deckkraft nicht.',
+    'MR_DAY_LOG2_NIGHT': 'Where "night" ends: log2 of the mean scene brightness up to which the full night values apply.\n'
+                         'Measured in rain: night ≈ −12.3 · dusk/forest −11.8 … −9.4 · rainy day −7.8 … −6.5.\n'
+                         '↑ higher: brighter scenes (dusk, forest) still get the night look.',
+    'MR_DAY_LOG2_DAY': 'Where "day" begins: from this brightness on the full day values apply, blended in between.\n'
+                       '↓ lower: the day look starts already at dusk.\n'
+                       '↑ higher: even a rainy day keeps part of the night look.',
+    'MR_FADE_INTENSITY': 'Fade-out: below this rain strength (engine factor) the rain thins out and fades away.\n'
+                         '↑ higher: the rain disappears earlier (before the rain sound).\n'
+                         '↓ lower: the rain stays full until shortly before the end and then stops more abruptly.',
+    'MR_HEAVY_DRIZZLE': 'Rain strength that counts as "drizzle". Below it the *_DRIZZLE values apply fully.\n'
+                        'Value = 8 × rain intensity. Drawn from ≈ 0.16 · MoodyWeather drizzle 0.12–0.24 ·\n'
+                        'light rain ≈ 0.8 · rain 4–5.7 · downpour ≈ 8.\n'
+                        '↑ higher: light rain also looks like drizzle.',
+    'MR_HEAVY_RAIN': 'Middle anchor: rain strength for "light rain" (*_RAIN values). Between the three anchors the\n'
+                     'blend is logarithmic, so the top end can change without moving drizzle.\n'
+                     'Default 0.8 (= intensity 0.1).',
+    'MR_HEAVY_DOWNPOUR': 'Rain strength from which the full downpour values (*_DOWNPOUR) apply. Logarithmic in between.\n'
+                         '↓ lower: normal rain (4–5) already looks like a downpour.',
+    'MR_DENS_DRIZZLE': 'Drop density in drizzle (1 = base density, about one drop in every third cell).\n'
+                       'Between the anchors the density grows geometrically (same factor per doubling of the rain strength).\n'
+                       '↑ more drops · ↓ sparser. Full from ≈ 3 (every cell taken).',
+    'MR_DENS_RAIN': 'Drop density in light rain (anchor MR_HEAVY_RAIN).\n↑ more drops · ↓ sparser.',
+    'MR_DENS_DOWNPOUR': 'Drop density in a downpour (1 = base density).\n↑ more drops · ↓ sparser.',
+    'MR_SIZE_RAIN': 'Drop size in light rain.\n↑ more thick, bright drops · ↓ finer.',
+    'MR_LEN_RAIN': 'Streak length in light rain.\n↑ long threads · ↓ short strokes.',
+    'MR_ALPHA_RAIN': 'Opacity factor in light rain.\n↑ more visible · ↓ more transparent.',
+    'MR_SIZE_DRIZZLE': 'Drop size in drizzle: scales width, length and brightness of the single drops.\n'
+                       '↓ finer, gentler drizzle · ↑ more large drops (capped per drop).',
+    'MR_SIZE_DOWNPOUR': 'Drop size in a downpour.\n↑ more thick, bright drops · ↓ finer.',
+    'MR_LEN_DRIZZLE': 'Streak length (motion blur) in drizzle. Drizzle falls slower → shorter.\n'
+                      '↑ longer threads · ↓ more like dots.',
+    'MR_LEN_DOWNPOUR': 'Streak length in a downpour.\n↑ long threads · ↓ short strokes.',
+    'MR_ALPHA_DRIZZLE': 'Opacity factor in drizzle (on top of the look values).\n↑ more visible · ↓ more transparent.',
+    'MR_ALPHA_DOWNPOUR': 'Opacity factor in a downpour.\n↑ more visible · ↓ more transparent.',
+    'MR_DROP_STRENGTH': 'Base strength (coverage) of the normal drops, before all other factors.\n'
+                        'Works like "Alpha master", but not on the fly-by drops.\n'
+                        '↑ stronger drops (very high values make them hard and fully opaque).',
+    'MR_ATTEN_LEVEL': 'Drop opacity over the height of the rain cylinders, independent of the view angle.\n'
+                      'Vanilla blended linearly (bottom 1, eye level 0.5, top 0) → looking up made the drops vanish.\n'
+                      '↑ stronger at every angle · ↓ more transparent.',
+    'MR_TOP_FADE': 'Share of the cylinder height over which the drops fade out towards the top edge.\n'
+                   '↓ small: full rain even looking steeply up, the edge can become visible.\n'
+                   '↑ 1 = old vanilla gradient (thinner and thinner upwards).',
+    'MR_OCC_ERODE': 'Rain occlusion (roofs, walls): shrinks the "free" area of the coarse occlusion map by this many\n'
+                    'of its texels. Against rain running onto walls around windows/doors inside houses.\n'
+                    '0 = vanilla · ↑ less overhang, but the rain ends a little before window and roof edges.',
+    'MR_LONG_P': 'Share of rare long glint streaks (3–5× longer, a bit brighter). 0.015 = 1.5 % of the drops.\n'
+                 'Only by day, full in a downpour, 30 % in drizzle. 0 = none.',
+    'MR_FLY_P': 'Fly-by drops when running/galloping (they stream towards the camera from the direction of travel).\n'
+                '↑ more (at full speed) · 0 = off. Only from MR_FLY_START on.',
+    'MR_FLY_START': 'Speed at which fly-by drops begin (camera distance per frame × 100, depends on the real,\n'
+                    'not generated fps). Read it with MR_DEBUG_VIEW 1, first number of the second row.\n'
+                    'Set it between trot and gallop I. ↑ only at higher speed.',
+    'MR_FLY_FULL': 'Speed at which the fly-by drops are fully there (about gallop II).\n'
+                   '↓ full strength already at a slower gallop.',
+    'MR_FLY_CURVE': 'Count curve between start and full: 1 = even, 2 = very few just above the start,\n'
+                    'many only near full speed. ↑ even fewer at gallop I.',
+    'MR_CORE_BRIGHT': 'Brightness of the drop centre (lens effect: light from above in the core).\n'
+                      '↑ brighter, glossier core · 1 = flat.',
+    'MR_RIM_BRIGHT': 'Brightness of the drop rim.\n↓ darker rim → more outline and depth · 1 = flat.',
+    'MR_LIT_THRESHOLD': 'Light-driven: from which brightness (relative to the screen average) a drop counts as "lit".\n'
+                        '1 = as bright as the average, 2 = twice as bright (fire, lantern, lightning, bright sky).\n'
+                        '↓ lower: more rain is highlighted · ↑ only at real light sources.\n'
+                        'With MR_DEBUG_VIEW 1 the first number top left shows this value at the crosshair.',
+    'MR_LIT_RANGE': 'Light-driven: how much brighter than the threshold it must be until a drop is fully lit.\n'
+                    '↓ smaller: hard transition, little light is enough · ↑ larger: softer, slower rise.',
+    'MR_LIT_GAIN': 'Light-driven: extra brightness of lit drops (× local light).\n'
+                   '↑ drops at fires, lanterns and in lightning light up more.',
+    'MR_LIT_BASE': 'Light-driven: base brightness of every drop = local light × this value, in units of the '
+                   'screen brightness (like the flat look that was visible).\n'
+                   '↑ brighter drops everywhere (dark corners stay dark) · ↓ darker, greyish drops.',
+    'MR_LIT_SKY_DIM': 'Light-driven: how much drops in front of the sky do not count as "lit" '
+                      '(the bright overcast sky is background, not a light source).\n'
+                      '0 = the sky counts as light (bright threads against the sky) · 1 = never highlighted against the sky.',
+    'MR_LIT_AMB_NIGHT': 'Light-driven, %s: base brightening from the mean scene brightness.\n'
+                        '↑ the rain becomes a bit visible even without light.' % _N,
+    'MR_LIT_AMB_DAY': 'Light-driven, %s: base brightening from the mean scene brightness.\n'
+                      '↑ the rain becomes a bit visible even without light.' % _T,
+    'MR_LIT_ALPHA_NIGHT': 'Light-driven, %s: opacity of unlit drops.\n↑ more rain in the dark.' % _N,
+    'MR_LIT_ALPHA_DAY': 'Light-driven, %s: opacity of unlit drops.\n↑ more rain by day.' % _T,
+    'MR_LIT_ALPHA_MAX': 'Light-driven: opacity of fully lit drops (at a fire, in lightning).\n'
+                        '↑ the rain in the light cone gets stronger.',
+    'MR_LIT_SKYLIGHT': 'Light-driven: drop brightness from the sky light (share of the estimated sky brightness). '
+                       'This is the look seen against the trees below when looking up, now independent of the '
+                       'view direction.\n'
+                       '↑ brighter, silvery drops against dark objects · ↓ subtler. Barely visible against the sky itself.',
+    'MR_SKY_GROUND_RATIO': 'Sky brightness estimate: how bright the ground/objects are relative to the sky.\n'
+                           'Set right, the second green number of the debug view stays about the same when looking '
+                           'up and straight ahead.\n'
+                           '↓ smaller: drops get brighter looking straight ahead (compared to looking up) · '
+                           '↑ larger: darker.',
+    'MR_ALPHA_MASTER': 'Overall opacity, acts on everything. 0 = no rain, 1 = as tuned.\n'
+                       'Good for a quick "more or less rain" comparison.',
+    'MR_DEBUG_VIEW': 'Debug view: 1 = crosshair in the screen centre and two rows of numbers top left (0 = off).\n'
+                     'Row 1 (green): sky share of the screen (0–1) · estimated sky brightness ×1000 '
+                     '(should stay similar looking up and straight ahead) · light at the crosshair relative to the '
+                     'screen average · day (0–1).\n'
+                     'Row 2: fly-by speed (for MR_FLY_START/FULL) · bloom average/avgLum · '
+                     'avgLum×1000 · rain strength.',
+    'MR_BRIGHT_MASTER': 'Overall drop brightness, acts on everything.\n'
+                        '↓ darker, subtler drops · ↑ brighter. Does not change the opacity.',
 }
 
 # soft rainy palette
@@ -268,7 +278,7 @@ class Row:
         self.reset.bind('<Button-1>', lambda e: self.set(self.release))
         for w in (self.frame, self.label, self.hint):
             w.bind('<MouseWheel>', app.on_wheel)
-        help_text = HELP.get(name, 'Keine Beschreibung.')
+        help_text = HELP.get(name, 'No description.')
         self.tooltip = Tooltip((self.label, self.hint), '%s   (release %s)' % (name, self.fmt(release)), help_text)
         self.label.configure(cursor='question_arrow')
         self.refresh()
@@ -561,13 +571,15 @@ class App:
         self.root.after(100, self.poll_log)
 
     def poll_game(self):
+        # tasklist runs in a worker thread, but only the main thread may touch Tk (it is not thread-safe)
         def check():
-            running = game_running()
-            self.root.after(0, lambda: self.game_pill.configure(
-                text='\u25cf game running' if running else '\u25cf game closed',
-                bg='#fde4e4' if running else '#dcf5ea', fg=WARN if running else OK))
+            self.game_state = game_running()
+        running = getattr(self, 'game_state', None)
+        if running is not None:
+            self.game_pill.configure(text='\u25cf game running' if running else '\u25cf game closed',
+                                     bg='#fde4e4' if running else '#dcf5ea', fg=WARN if running else OK)
         threading.Thread(target=check, daemon=True).start()
-        self.root.after(3000, self.poll_game)
+        self.root.after(3000 if running is not None else 500, self.poll_game)
 
     def write_log(self, s, tag=None):
         self.log.insert('end', s, tag)
@@ -579,9 +591,19 @@ class App:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--game', default=DEFAULT_GAME)
-    ap.add_argument('--modtools', default=DEFAULT_MODTOOLS)
+    ap.add_argument('--game', default=os.environ.get(GAME_ENV), help='KCD2 install folder (default: $%s)' % GAME_ENV)
+    ap.add_argument('--modtools', default=os.environ.get(MODTOOLS_ENV),
+                    help='KCD2 Mod Tools folder (default: $%s)' % MODTOOLS_ENV)
     a = ap.parse_args()
+    missing = [env for env, v in ((GAME_ENV, a.game), (MODTOOLS_ENV, a.modtools)) if not v]
+    if missing:
+        # started with pythonw (MoodyRain Tuner.cmd): no console, so say it in a dialog
+        msg = ('No folder for %s.\n\nPass --game / --modtools, or set the environment variable once, e.g.\n'
+               'setx %s "<folder>"\nand start the tuner again.' % (' and '.join(missing), missing[0]))
+        r = tk.Tk()
+        r.withdraw()
+        messagebox.showerror('MoodyRain Tuner', msg)
+        sys.exit(msg)
     try:
         import ctypes
         ctypes.windll.shcore.SetProcessDpiAwareness(1)

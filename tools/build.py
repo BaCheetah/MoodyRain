@@ -1,7 +1,6 @@
 """Build MoodyRain from your own KCD2 installation.
 
-  python -I tools/build.py --game "E:/SteamLibrary/steamapps/common/KingdomComeDeliverance2" \
-                           --modtools "E:/SteamLibrary/steamapps/common/KCD2Mod"
+  python -I tools/build.py --game "<KCD2 folder>" --modtools "<KCD2 Mod Tools folder>"
 
 Steps
   1. reads PostEffectsGame.cfx from your game's Shaders.pak
@@ -73,7 +72,7 @@ def compile_cfxb(modtools, cfx_bytes):
 
 
 def _run_shadercachegen(modtools):
-    user =os.path.join(modtools, 'USER_ShaderCacheGen', 'shaders')
+    user = os.path.join(modtools, 'USER_ShaderCacheGen', 'shaders')
     cache = os.path.join(user, 'cache', 'd3d12')
     os.makedirs(cache, exist_ok=True)
     tmpl = os.path.join(modtools, 'Tools', 'modding', 'USER_ShaderCacheGen', 'Shaders', 'cache', 'D3D12')
@@ -115,6 +114,9 @@ def main():
     print('MoodyRain %s' % VERSION)
     print('- shader patch')
     cfx = apply_patch(read_pak(os.path.join(engine, 'Shaders.pak'), CFX))
+    m = re.search(rb'#define MR_DEBUG_VIEW\s+(\S+)', cfx)
+    if m and float(m.group(1).strip(b'()').rstrip(b'fF')) != 0:
+        sys.exit('MR_DEBUG_VIEW is %s, not 0 - the release must not show the dev view' % m.group(1).decode())
     print('- compiling with ShaderCacheGen')
     cfxb = compile_cfxb(a.modtools, cfx)
 
