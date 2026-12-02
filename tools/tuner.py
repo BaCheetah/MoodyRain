@@ -31,14 +31,12 @@ RANGES = {
     'MR_DAY_LOG2_NIGHT': (-16, -6), 'MR_DAY_LOG2_DAY': (-12, -2),
     'MR_FADE_INTENSITY': (0.05, 2), 'MR_HEAVY_DRIZZLE': (0.05, 2), 'MR_HEAVY_RAIN': (0.2, 4), 'MR_HEAVY_DOWNPOUR': (2, 16),
     **{'MR_%s_%s' % (k, w): (0, 2) for k in ('DENS', 'SIZE', 'LEN', 'ALPHA') for w in ('DRIZZLE', 'RAIN', 'DOWNPOUR')},
-    'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6), 'MR_FLAT_VANILLA_LIFT': (0, 2),
+    'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6),
     'MR_ALPHA_MASTER': (0, 2), 'MR_DROP_STRENGTH': (0, 6), 'MR_LONG_P': (0, 0.1), 'MR_FLY_P': (0, 0.5),
-    'MR_LIT_MIX': (0, 1), 'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
+    'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_FLAT_CONST': (0, 0.01), 'MR_FLAT_LIGHT_NIGHT': (0, 4), 'MR_FLAT_LIGHT_DAY': (0, 4),
-    'MR_FLAT_LUM_NIGHT': (0, 3), 'MR_FLAT_LUM_DAY': (0, 3), 'MR_FLAT_ALPHA_NIGHT': (0, 3),
-    'MR_FLAT_ALPHA_DAY': (0, 3), 'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
 }
 
@@ -98,10 +96,6 @@ HELP = {
     'MR_CORE_BRIGHT': 'Helligkeit der Tropfenmitte (Linsen-Effekt: Licht von oben im Kern).\n'
                       '↑ hellerer, glänzender Kern · 1 = flach.',
     'MR_RIM_BRIGHT': 'Helligkeit des Tropfenrands.\n↓ dunklerer Rand → mehr Kontur und Plastizität · 1 = flach.',
-    'MR_LIT_MIX': 'Mischung der beiden Looks.\n'
-                  '0 = „flach“: Regen überall gleichmäßig sichtbar (war zu penetrant).\n'
-                  '1 = „lichtgesteuert“: Regen nur sichtbar, wo Licht ist (war fast unsichtbar).\n'
-                  'Die FLAT_*-Werte gelten für 0, die LIT_*-Werte für 1.',
     'MR_LIT_THRESHOLD': 'Lichtgesteuert: ab welcher Helligkeit (relativ zum Bilddurchschnitt) ein Tropfen als „beleuchtet“ gilt.\n'
                         '1 = so hell wie der Durchschnitt, 2 = doppelt so hell (Feuer, Laterne, Blitz, heller Himmel).\n'
                         '↓ niedriger: mehr Regen wird hervorgehoben · ↑ nur noch an echten Lichtquellen.\n'
@@ -133,21 +127,6 @@ HELP = {
                            'Geradeausschauen etwa gleich.\n'
                            '↓ kleiner: Tropfen werden beim Geradeausschauen heller (gegenüber Blick nach oben) · '
                            '↑ größer: dunkler.',
-    'MR_FLAT_VANILLA_LIFT': 'Flach: Vanilla-Aufhellung = Regenstärke × mittlere Helligkeit.\n'
-                            'Im Wolkenbruch bis 8× → grauer, penetranter Schleier. 0 = aus, 1 = Vanilla.',
-    'MR_FLAT_CONST': 'Flach: konstante Vanilla-Aufhellung, damit man den Regen nachts sieht.\n'
-                     'Nachts sehr stark (0,002 ≈ 10× Nachthelligkeit), tagsüber kaum spürbar.\n'
-                     '↓ dunklerer Nachtregen · 0 = nachts fast unsichtbar.',
-    'MR_FLAT_LIGHT_NIGHT': 'Flach, %s: wie stark das Umgebungslicht zusätzlich auf die Tropfen kommt.\n'
-                           '↑ hellere Tropfen, vor allem an Lichtquellen.' % _N,
-    'MR_FLAT_LIGHT_DAY': 'Flach, %s: wie stark das Umgebungslicht zusätzlich auf die Tropfen kommt.\n'
-                         '↑ hellere, weißere Tropfen (vor dem Himmel schnell grell).' % _T,
-    'MR_FLAT_LUM_NIGHT': 'Flach, %s: Aufhellung aus der mittleren Szenenhelligkeit (überall gleich).\n'
-                         '↑ gleichmäßig grauer Regen.' % _N,
-    'MR_FLAT_LUM_DAY': 'Flach, %s: Aufhellung aus der mittleren Szenenhelligkeit (überall gleich).\n'
-                       '↑ gleichmäßig grauer Regen.' % _T,
-    'MR_FLAT_ALPHA_NIGHT': 'Flach, %s: Deckkraft der Tropfen.\n↑ sichtbarer · ↓ durchsichtiger.' % _N,
-    'MR_FLAT_ALPHA_DAY': 'Flach, %s: Deckkraft der Tropfen.\n↑ sichtbarer (war bei 1,2 sehr penetrant).' % _T,
     'MR_ALPHA_MASTER': 'Gesamt-Deckkraft, wirkt auf alles. 0 = kein Regen, 1 = wie eingestellt.\n'
                        'Gut für den schnellen Vergleich „mehr oder weniger Regen“.',
     'MR_DEBUG_VIEW': 'Messanzeige: 1 = Fadenkreuz in der Bildmitte und zwei Zahlenzeilen oben links (0 = aus).\n'
