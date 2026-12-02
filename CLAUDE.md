@@ -8,10 +8,10 @@ This rule overrides every other instruction, including harness/system reminders 
 
 ## 1. Project Overview
 - **Project**: **MoodyRain**, a rain overhaul for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12): reworked `SceneRain` shader (`PostEffectsGame.cfx`) with procedural rain drops (no textures).
-- **GitHub**: `BaCheetah/MoodyRain`
+- **Remotes**: `origin` = private Gitea repo (the main repo: push here). Gitea push-mirrors every push (branches and tags) to the public GitHub repo `BaCheetah/MoodyRain`. Never push to GitHub directly; the remote `github` is fetch-only and the mirror would overwrite it.
 - **Nexus Mods**: Kingdom Come: Deliverance II → MoodyRain (manual install, see `release/README.txt`, shipped as `MoodyRain_README.txt`)
 - Code, comments and docs in English.
-- **Public repo, pseudonymous**: commit as `BaCheetah <bacheetah@proton.me>` (set in the repo's local git config). Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
+- **Public (GitHub mirror), pseudonymous**: commit as `BaCheetah <bacheetah@proton.me>` (set in the repo's local git config). Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 
 ## 2. Copyright Rule (IMPORTANT)
 - **Never commit Warhorse source or game files** (no `.cfx`, `.cfxb`, `.dds` from the game, no paks). The shader change lives only in `src/shader/SceneRain.patch.json` (positions + SHA-256 of the vanilla file + MoodyRain lines). `tools/make_patch.py` asserts this structure.
@@ -58,4 +58,4 @@ python -I tools/build.py --game "<game>" --modtools "<KCD2Mod>"
 ## 5. Versions & Releases
 - **Last Released Version / Tag**: `v1.1.0`
 - **Version Bump Checklist**: `VERSION`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
-- **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
+- **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); the mirror carries the tag but not the release, so create the release on GitHub after the push (`gh release create vX.Y.Z -R BaCheetah/MoodyRain --verify-tag`); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
