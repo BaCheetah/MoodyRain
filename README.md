@@ -6,6 +6,8 @@
 
 **MoodyRain** reworks the `SceneRain` shader: instead of a tiled streak texture, every rain drop is generated individually, with its own position, length, speed and brightness. Rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you, and no rain that vanishes in daylight.
 
+> **Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather)**, a weather director that gives the game believable weather changes and real drizzle on grey days. MoodyRain draws that drizzle as fine, sparse rain. Both work on their own.
+
 ---
 
 ## Why MoodyRain? (The Problem It Solves)
@@ -39,15 +41,24 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - The rain is split into narrow columns, each with its **own fall speed (0.625×–1.375×)**, so drops no longer fall in lock-step.
 - Every layer gets its own random seed and a slightly different fall speed (±12 %).
 
-### 5. Light, Day & Night
+### 5. Sky-Lit Drops, Day & Night
+- **Lit by the sky**: drops take their light from the sky, estimated from the scene and independent of where you look. Their brightness sits between the dark ground and the bright sky, so they show as light streaks against trees and as darker streaks against the sky, never as a flat grey veil.
+- **Bright lights**: fires, lamps and other bright sources pick out the drops around them.
 - **Drops act like small lenses**: the core picks up the brighter light from above and the rim stays darker, the way a backlit drop looks.
-- **Visible in daylight**: drops are lifted above the brightness of the background, so rain no longer disappears against bright ground and walls.
-- **Darker at dusk and night**: the boost fades with the scene brightness, so rain at night stays subtle.
+- **Day and night** follow the real scene brightness, so rain at night stays subtle.
 
-### 6. Atmospheric Distance
+### 6. Drizzle to Downpour
+- The look follows the engine's rain intensity: **drizzle** is sparse, fine and short, **light rain** fuller, a **downpour** dense with bigger drops and longer streaks.
+- The lowest intensities the game draws are real drizzle, made for MoodyWeather's grey drizzle days.
+
+### 7. Even Rain, Dry Interiors
+- The rain has the same strength in every view direction (vanilla thinned it out when you looked up).
+- Inside houses, rain no longer bleeds around windows and doors onto the walls.
+
+### 8. Atmospheric Distance
 - Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
 
-### 7. Rain That Ebbs & Fly-By Drops
+### 9. Rain That Ebbs & Fly-By Drops
 - **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
 - **Fly-by drops**: running or galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that grows with your speed.
 
@@ -67,7 +78,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Performance & Tested Setup
 
-MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). No FPS numbers have been measured yet; reports with your GPU and resolution are welcome.
+MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). No FPS numbers have been measured yet; reports with your GPU and resolution are welcome.
 
 **Developed and tested on**
 | | |
@@ -82,6 +93,7 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 
 | Mod | Why | Notes |
 |---|---|---|
+| **[MoodyWeather](https://github.com/BaCheetah/MoodyWeather)** (sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
 | **Bohemian Skies – Volumetric Clouds** | Sharper, lit volumetric clouds; a great sky above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Below "Experimental" Volumetric Effects the game renders clouds at 1/4 resolution: `r_VolumetricClouds = 1` in `user.cfg` switches to 1/2 resolution (costs FPS). |
 | **KCD2 Frame Generation** (DLSS 4 / Frame Generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
 

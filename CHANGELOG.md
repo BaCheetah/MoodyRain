@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0
+- **Sky-Lit Drops**:
+  - Drops are lit by the sky instead of being lifted to a flat grey: the brightness of the sky is estimated from the scene, independent of where you look, so the rain looks the same looking up or ahead.
+  - The drop brightness sits between the dark ground and the bright sky: drops show as light streaks against trees and as darker streaks against the sky, instead of a grey veil.
+  - Fires, lamps and other bright lights still pick out the drops around them.
+  - Day and night now follow the real scene brightness (1.0.2 kept every rainy day at the night look).
+- **Drizzle to Downpour**:
+  - The look follows the engine's rain intensity on three steps (drizzle, light rain, downpour): drizzle is sparse, fine and short, a downpour dense with bigger drops and longer streaks. Heavy rain is less overloaded than before.
+  - The lowest intensities the game draws are now real drizzle, made for [MoodyWeather](https://github.com/BaCheetah/MoodyWeather), which adds drizzle to grey days.
+- **Even Rain at Every View Angle**:
+  - Vanilla faded the rain towards the top of its cylinders, so drops thinned out when you looked up. The rain now has the same strength in every direction and only fades at the very top edge.
+- **No Rain Indoors Around Windows**:
+  - Inside houses the rain no longer bleeds around windows and doors onto the walls.
+- **Performance**:
+  - Rain pixels hidden behind geometry skip the drop generation.
+
 ## 1.0.2
 - **No Installer Scripts**:
   - The zip no longer contains `Install MoodyRain.bat` / `Uninstall MoodyRain.bat` (they were flagged by the Nexus Mods virus scan). Install by adding one line to `Data\pak.cfg`, see `README.txt`.
