@@ -1,11 +1,12 @@
 {
  "target": "Shaders/HWScripts/CryFX/PostEffectsGame.cfx",
  "vanilla_sha256": "df9de594287174adb0cc7fb618d5caff6344e55ec9754ae924342b912ff1a444",
- "anchor": "vtxOutRain SceneRainVS",
+ "vanilla_lines": 2396,
  "ops": [
   {
-   "at": 9,
+   "at": 1432,
    "remove": 1,
+   "ctx": "9b81127620addf6e",
    "insert": [
     "\t// MoodyRain: vanilla used phase (time + layer radius) -> every layer slanted in its own direction,",
     "\t// making the layers readable as separate planes. Common phase for all layers, 1/3 amplitude.",
@@ -13,8 +14,9 @@
    ]
   },
   {
-   "at": 24,
+   "at": 1447,
    "remove": 9,
+   "ctx": "0bd72dda58993067",
    "insert": [
     "\t// MoodyRain: the pixel shader projects the cylinder itself (32 world-fixed sectors, see SceneRainPS),",
     "\t// so only the raw cylinder coordinates (metres, camera relative) are passed on.",
@@ -22,8 +24,9 @@
    ]
   },
   {
-   "at": 37,
+   "at": 1460,
    "remove": 3,
+   "ctx": "276755936eb80ffd",
    "insert": [
     "\t// MoodyRain: every rain layer is the same cylinder mesh drawn at another radius/height, so all",
     "\t// layers sample the texture on the same grid and their streaks line up into thick, readable lines.",
@@ -42,8 +45,9 @@
    ]
   },
   {
-   "at": 46,
+   "at": 1469,
    "remove": 0,
+   "ctx": "71adf355acf23337",
    "insert": [
     "",
     "// MoodyRain: tuning begin (dev builds replace this block by #include \"MoodyRainTuning.cfi\")",
@@ -304,8 +308,9 @@
    ]
   },
   {
-   "at": 57,
+   "at": 1480,
    "remove": 1,
+   "ctx": "268fecb78752ce18",
    "insert": [
     "\t// MoodyRain: vanilla faded the alpha linearly over the cylinder height (1 at the bottom, 0.5 at eye level, 0 at the",
     "\t// top), so the drops thinned out when looking up and got denser when looking down. Flat level instead, faded only",
@@ -315,8 +320,9 @@
    ]
   },
   {
-   "at": 59,
+   "at": 1482,
    "remove": 3,
+   "ctx": "553c9f8e239327a4",
    "insert": [
     "\t// MoodyRain: screen gradients of the cylinder coordinates, taken before the early-out below (gradients are",
     "\t// undefined after divergent control flow); the drop coordinates are linear in them (see SampleRainColumns).",
@@ -406,13 +412,15 @@
    ]
   },
   {
-   "at": 64,
+   "at": 1487,
    "remove": 1,
+   "ctx": "37c92194aa1ba3d7",
    "insert": []
   },
   {
-   "at": 66,
+   "at": 1489,
    "remove": 1,
+   "ctx": "ab24c8f243a74c74",
    "insert": [
     "\t// MoodyRain: the occlusion map is low resolution, filtered bilinear and holds an unnormalised sum along the view",
     "\t// ray (far above 1 where the ray reaches open air). Filtering spread \"free\" well onto nearby walls, so indoors the",
@@ -430,8 +438,9 @@
    ]
   },
   {
-   "at": 70,
+   "at": 1493,
    "remove": 3,
+   "ctx": "ef9e55f3bb97935f",
    "insert": [
     "\t// MoodyRain: every drop is a small lens. Instead of the old normal texture (which did not match the",
     "\t// procedural drops) the light lookup is bent across each drop, and the core shows the brighter light",
@@ -441,8 +450,9 @@
    ]
   },
   {
-   "at": 74,
+   "at": 1497,
    "remove": 2,
+   "ctx": "0ac5deb3a20e9136",
    "insert": [
     "\t// MoodyRain: real rain is barely visible in diffuse light and only shows where it is lit (lamp, fire, lightning),",
     "\t// so the drops are drawn by the light around them instead of a flat brightness. Vanilla added p1.y * avgLum",
@@ -491,8 +501,9 @@
    ]
   },
   {
-   "at": 77,
+   "at": 1500,
    "remove": 6,
+   "ctx": "d1ec40d115426c1b",
    "insert": [
     "\t// MoodyRain: dev view (MR_DEBUG_VIEW 1): numbers for the screen centre + a crosshair; removed by the compiler at 0",
     "\t[branch] if (MR_DEBUG_VIEW > 0.5f)",
