@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **No Repeating Drops**: every drop column used to come back as the same pattern after 2.4-5 m of fall (about every 0.6-0.7 s in heavy rain), so big drops showed up again and again at the same spot. The pattern now repeats only after 16 times that distance, well beyond what you can see.
 - **Fly-By Drops**: drops streaming at the camera now start at a faster gallop and build up gently: only a few at a normal gallop, the full effect at top speed (before: from a fast trot on, rising evenly).
 
 ## 1.1.0

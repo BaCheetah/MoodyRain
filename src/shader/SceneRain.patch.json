@@ -35,8 +35,10 @@
     "\tconst float rate = sceneRainParams0.x * g_VS_AnimGenParams.z * layerSpeed + sceneRainParams0.y;",
     "\t// vanilla also scrolled the texture sideways (rate*0.1). On cylinders of different radii that reads as",
     "\t// walls rotating around the player at different speeds -> removed; wind slant comes from sceneRainMtx.",
-    "\t// baseTC2 is unused by vanilla PS -> carry fall phase (frac(R/8), precise) and layer seeds",
-    "\tOUT.baseTC2 = float4(frac(rate * 1.25f / 8.0f), layerSeed, layerSeed2, 0.0f);"
+    "\t// baseTC2 is unused by vanilla PS -> carry fall phase and layer seeds",
+    "\t// MoodyRain: one phase cycle = 16 old cycles (frac(R/128)), so a column repeats only after 16 j tiles",
+    "\t// (~40-85 m, several seconds) instead of j tiles: big drops no longer come back in a dotted line",
+    "\tOUT.baseTC2 = float4(frac(rate * 1.25f / 128.0f), layerSeed, layerSeed2, 0.0f);"
    ]
   },
   {
@@ -170,9 +172,10 @@
     "\t\tconst uint  col = (uint)(int)(colF - NCOL * floor(colF / NCOL));",
     "\t\tconst uint  hc  = RainHashU(col * 0x27d4eb2du ^ useed ^ (g * 0x165667b1u));",
     "\t\tconst float j   = 5.0f + floor(RainRand(hc, 1u) * 6.999f);   // 5..11 -> 0.625x..1.375x fall speed",
-    "\t\t// fall offset without frac: jumps by the integer j when fallPhase wraps -> period of j tiles",
-    "\t\tconst float vv  = tc.y + fallPhase * j + RainRand(hc, 2u) * 3.0f;",
-    "\t\tconst float P   = C * j;                                       // cells per period",
+    "\t\t// fall offset without frac: jumps by the integer jP when fallPhase wraps -> period of jP tiles",
+    "\t\tconst float jP  = j * 16.0f;                                   // tiles per phase cycle (16 x j, see SceneRainVS)",
+    "\t\tconst float vv  = tc.y + fallPhase * jP + RainRand(hc, 2u) * 3.0f;",
+    "\t\tconst float P   = C * jP;                                      // cells per period",
     "\t\tconst float cy  = vv * C;",
     "\t\tconst float cBase = floor(cy);",
     "\t\t// depth field: random (not sine) fade along the world depth, 3 cells per cycle (~0.75 m), period 16 cycles",
