@@ -87,8 +87,10 @@ def adopt(cfi_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--game', help='KCD2 install folder (build + install the dev pak)')
-    ap.add_argument('--modtools', help='KCD2 Mod Tools folder (compiles posteffectsgame.cfxb)')
+    ap.add_argument('--game', default=os.environ.get('KCD2_GAME'),
+                    help='KCD2 install folder, build + install the dev pak (default: $KCD2_GAME)')
+    ap.add_argument('--modtools', default=os.environ.get('KCD2_MODTOOLS'),
+                    help='KCD2 Mod Tools folder, compiles posteffectsgame.cfxb (default: $KCD2_MODTOOLS)')
     ap.add_argument('--reset', action='store_true', help='overwrite an existing loose MoodyRainTuning.cfi')
     ap.add_argument('--adopt', help='tuned MoodyRainTuning.cfi to copy back into the release patch')
     a = ap.parse_args()

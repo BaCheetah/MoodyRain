@@ -2,6 +2,8 @@
 
   python -I tools/build.py --game "<KCD2 folder>" --modtools "<KCD2 Mod Tools folder>"
 
+--game / --modtools default to the environment variables KCD2_GAME / KCD2_MODTOOLS.
+
 Steps
   1. reads PostEffectsGame.cfx from your game's Shaders.pak
   2. applies src/shader/SceneRain.patch.json (refuses if your game version differs)
@@ -139,9 +141,12 @@ def _run_shadercachegen(modtools):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--game', required=True, help='KCD2 install folder')
-    ap.add_argument('--modtools', required=True, help='KCD2 Mod Tools folder (compiles posteffectsgame.cfxb)')
+    ap.add_argument('--game', default=os.environ.get('KCD2_GAME'), help='KCD2 install folder (default: $KCD2_GAME)')
+    ap.add_argument('--modtools', default=os.environ.get('KCD2_MODTOOLS'),
+                    help='KCD2 Mod Tools folder, compiles posteffectsgame.cfxb (default: $KCD2_MODTOOLS)')
     a = ap.parse_args()
+    if not a.game or not a.modtools:
+        ap.error('--game and --modtools are required (or set KCD2_GAME / KCD2_MODTOOLS)')
     engine = os.path.join(a.game, 'Engine')
 
     print('MoodyRain %s' % VERSION)

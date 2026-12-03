@@ -1,14 +1,21 @@
+# --- Moody common block: identical in every Moody repo (source: MoodySuite/moodykit/gitignore.common) ---
 dist/
 __pycache__/
 *.pyc
 .venv/
 venv/
-*.pak
-*.cfx
-*.cfxb
-*.dds
 *.whl
 
-# Local-only notes and machine paths (never commit)
+# Warhorse / third-party files and extracts (never commit)
+*.pak
+*.cfx
+*.cfi
+*.cfxb
+*.cfib
+*.dds
+extract/
+
+# local, per machine (never commit)
 CLAUDE.local.md
 notes/
+# --- end of common block ---
