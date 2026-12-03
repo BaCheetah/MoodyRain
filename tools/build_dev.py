@@ -100,7 +100,8 @@ def main():
     if not a.modtools:
         ap.error('--modtools required (without a compiled cfxb the game falls back to the vanilla rain)')
     engine = os.path.join(a.game, 'Engine')
-    cfx, cfi = split_tuning(build.apply_patch(build.read_pak(os.path.join(engine, 'Shaders.pak'), build.CFX)))
+    vanilla = build.read_pak(os.path.join(engine, 'Shaders.pak'), build.CFX)
+    cfx, cfi = split_tuning(build.apply_patch(vanilla))
     loose = os.path.join(engine, *CFI.split('/'))
     if a.reset or not os.path.exists(loose):
         os.makedirs(os.path.dirname(loose), exist_ok=True)
@@ -125,7 +126,7 @@ def main():
         os.remove(cfib_out)   # a stale one from an earlier run would carry old tuning values
     open(tools_cfi, 'wb').write(cfi)
     try:
-        cfxb = build.compile_cfxb(a.modtools, cfx)
+        cfxb = build.compile_cfxb(a.modtools, cfx, vanilla)
     finally:
         os.remove(tools_cfi)
     if not os.path.exists(cfib_out):

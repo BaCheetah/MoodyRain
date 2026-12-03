@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Fly-By Drops**: drops streaming at the camera now start at a faster gallop and build up gently: only a few at a normal gallop, the full effect at top speed (before: from a fast trot on, rising evenly).
+
 ## 1.1.0
 - **Sky-Lit Drops**:
   - Drops are lit by the sky instead of being lifted to a flat grey: the brightness of the sky is estimated from the scene, independent of where you look, so the rain looks the same looking up or ahead.
