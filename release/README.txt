@@ -9,7 +9,8 @@ https://github.com/BaCheetah/MoodyClouds
 INSTALL
   1. Extract this zip into your KCD2 game folder (the folder that contains Bin, Data and Engine),
      e.g. ...\steamapps\common\KingdomComeDeliverance2
-     -> the file ends up as Engine\MoodyRain.pak
+     -> everything lands in the Engine folder: MoodyRain.pak, plus MoodyRain_README.txt and
+        MoodyRain_CHANGELOG.md next to it. Nothing is added to the game folder itself.
   2. Open Data\pak.cfg with Notepad. Directly below the line
          engine\shadersbin.pak
      add this new line and save:
@@ -17,8 +18,17 @@ INSTALL
   3. Start the game. The first start after installing compiles the rain shaders once (a short hitch at most).
 
 UNINSTALL
-  Remove the line "engine\MoodyRain.pak" from Data\pak.cfg and delete Engine\MoodyRain.pak.
+  Remove the line "engine\MoodyRain.pak" from Data\pak.cfg and delete Engine\MoodyRain.pak
+  (and Engine\MoodyRain_README.txt / Engine\MoodyRain_CHANGELOG.md).
   The game rebuilds its original rain shaders on the next start.
+
+UPDATING FROM 1.0.x
+  Extract the new zip as above and let it overwrite Engine\MoodyRain.pak; the pak.cfg line stays.
+  Older versions put their files into the game folder itself. You can delete them there:
+    MoodyRain_README.txt, MoodyRain_CHANGELOG.md                     (1.0.2)
+    README.txt, CHANGELOG.md (only if they start with "MoodyRain"),
+    Install MoodyRain.bat, Uninstall MoodyRain.bat,
+    Data\pak.cfg.moodyrain_backup                                    (1.0.0 and 1.0.1)
 
 AFTER A GAME UPDATE
   Steam may restore Data\pak.cfg - just add the line again.

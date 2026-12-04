@@ -26,7 +26,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 ### 1. Procedural Rain Drops
 - No streak texture anymore: the shader generates **every drop individually** with a random position, length, width and brightness. Most drops are small, with a few big ones up close.
 - **Motion-blur length**: fast drops leave longer streaks than slow ones, like on a real camera exposure.
-- **Nothing repeats**: every drop has its own hash and nothing tiles sideways, so there are no dotted lines and no thick lines.
+- **Nothing repeats**: every drop has its own hash and nothing tiles sideways, so there are no dotted lines and no thick lines. While falling, a column only repeats its pattern after far more than you can see, so big drops never come back at the same spot.
 - Far drops are widened to the pixel size instead of flickering, so the background reads as haze.
 
 ### 2. Parallel Rain
@@ -60,17 +60,19 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ### 9. Rain That Ebbs & Fly-By Drops
 - **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
-- **Fly-by drops**: running or galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that grows with your speed.
+- **Fly-by drops**: galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that builds up gently with your speed (just a few at a normal gallop, the full effect at top speed).
 
 ---
 
 ## Installation
 
-1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`).
+1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`). Everything lands in `Engine\`: `MoodyRain.pak` plus `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md`; nothing is added to the game folder itself.
 2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
 
-**Uninstall**: remove that line from `Data\pak.cfg` and delete `Engine\MoodyRain.pak`. **After a game update**: Steam may restore `pak.cfg` — just add the line again.
+**Uninstall**: remove that line from `Data\pak.cfg` and delete `Engine\MoodyRain.pak` (and the two `Engine\MoodyRain_*` text files). **After a game update**: Steam may restore `pak.cfg` — just add the line again.
+
+**Updating from 1.0.x**: extract the new zip over the old one (the `pak.cfg` line stays). Older versions put their files into the game folder itself; you can delete them there: `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md` (1.0.2), or `README.txt` and `CHANGELOG.md` (only if they start with "MoodyRain"), `Install MoodyRain.bat`, `Uninstall MoodyRain.bat` and `Data\pak.cfg.moodyrain_backup` (1.0.0 / 1.0.1).
 
 > MoodyRain overrides engine files, so it is **not** a `Mods\` folder mod — Vortex and the in-game mod list cannot load it. Do not combine it with other mods that replace the rain shader or `PostEffectsGame` (e.g. *Better Rain*).
 
@@ -128,4 +130,5 @@ The game does not compile shaders itself: without the compiled `posteffectsgame.
 | `tools/make_patch.py` | Dev tool: regenerate the patch from a vanilla and a modded `.cfx` |
 | `tools/build_dev.py` | Dev build with the look values in a loose, tunable `MoodyRainTuning.cfi` |
 | `tools/tuner.py` / `MoodyRain Tuner.cmd` | Slider GUI for the look values: build, install, adopt into the release patch |
-| `release/` | Readme shipped in the zip (as `MoodyRain_README.txt`, next to `MoodyRain_CHANGELOG.md`) |
+| `release/` | Readme shipped in the zip (as `Engine/MoodyRain_README.txt`, next to the pak and `MoodyRain_CHANGELOG.md`) |
+| `nexus/` | Nexus Mods description (BBCode) |

@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-- **No Repeating Drops**: every drop column used to come back as the same pattern after 2.4-5 m of fall (about every 0.6-0.7 s in heavy rain), so big drops showed up again and again at the same spot. The pattern now repeats only after 16 times that distance, well beyond what you can see.
-- **Fly-By Drops**: drops streaming at the camera now start at a faster gallop and build up gently: only a few at a normal gallop, the full effect at top speed (before: from a fast trot on, rising evenly).
-
 ## 1.1.0
 - **Sky-Lit Drops**:
   - Drops are lit by the sky instead of being lifted to a flat grey: the brightness of the sky is estimated from the scene, independent of where you look, so the rain looks the same looking up or ahead.
@@ -17,8 +13,14 @@
   - Vanilla faded the rain towards the top of its cylinders, so drops thinned out when you looked up. The rain now has the same strength in every direction and only fades at the very top edge.
 - **No Rain Indoors Around Windows**:
   - Inside houses the rain no longer bleeds around windows and doors onto the walls.
+- **No Repeating Drops**:
+  - Every drop column used to come back as the same pattern after 2.4-5 m of fall (about every 0.6-0.7 s in heavy rain), so big drops showed up again and again at the same spot. The pattern now repeats only after 16 times that distance, well beyond what you can see.
+- **Fly-By Drops**:
+  - Drops streaming at the camera now start at a faster gallop and build up gently: only a few at a normal gallop, the full effect at top speed (before: from a fast trot on, rising evenly).
 - **Performance**:
   - Rain pixels hidden behind geometry skip the drop generation.
+- **Tidy Install**:
+  - The readme and changelog now sit next to the pak (`Engine\MoodyRain_README.txt`, `Engine\MoodyRain_CHANGELOG.md`) instead of the game folder. Files older versions left in the game folder can be deleted (see the readme, "Updating from 1.0.x").
 - **Sister Mods**:
   - Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather) (weather changes, drizzle) and [MoodyClouds](https://github.com/BaCheetah/MoodyClouds) (volumetric clouds); all three work on their own.
 

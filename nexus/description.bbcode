@@ -17,7 +17,7 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 
 [size=4][b]Features[/b][/size]
 [size=3][color=#D4D4D8][list]
-[*][b]Procedural drops[/b] - every drop has its own position, length, width and brightness. Nothing repeats, no dotted lines.
+[*][b]Procedural drops[/b] - every drop has its own position, length, width and brightness. Nothing repeats, no dotted lines, and big drops never come back at the same spot.
 [*][b]Motion-blur length[/b] - fast drops leave longer streaks than slow ones.
 [*][b]Parallel rain[/b] - all layers share one wind slant, no more criss-crossing planes. The vanilla sideways drift is removed.
 [*][b]World-anchored parallax[/b] - walk sideways and near drops pass you faster than far ones.
@@ -29,20 +29,21 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*][b]Even rain, dry interiors[/b] - the same rain in every view direction, and no rain bleeding around windows onto indoor walls.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
 [*][b]Rain that ebbs[/b] - when the rain stops, the drops thin out and fade with the rain sound instead of popping off.
-[*][b]Fly-by drops[/b] - running or galloping forward, a few drops stream past the camera as a subtle accent.
+[*][b]Fly-by drops[/b] - galloping forward, a few drops stream past the camera as a subtle accent that builds up with your speed.
 [/list][/color][/size]
 
 [size=4][b]Installation[/b][/size]
 [size=3][color=#D4D4D8][b]Manual install only.[/b]
 [list=1]
-[*]Extract the zip into your game folder (the one containing [i]Bin[/i], [i]Data[/i] and [i]Engine[/i]).
+[*]Extract the zip into your game folder (the one containing [i]Bin[/i], [i]Data[/i] and [i]Engine[/i]). Everything lands in [i]Engine[/i]: MoodyRain.pak plus its readme and changelog. Nothing is added to the game folder itself.
 [*]Open [i]Data\pak.cfg[/i] in Notepad and add the line [b]engine\MoodyRain.pak[/b] directly below [i]engine\shadersbin.pak[/i], then save.
 [*]Start the game. The first launch compiles the rain shaders once (a short hitch at most).
 [/list][/color][/size]
 
 [size=4][b]Uninstall & Game Updates[/b][/size]
 [size=3][color=#D4D4D8][list]
-[*][b]Uninstall:[/b] remove the line [i]engine\MoodyRain.pak[/i] from [i]Data\pak.cfg[/i] and delete [i]Engine\MoodyRain.pak[/i]. The game rebuilds its original rain shaders on the next start.
+[*][b]Uninstall:[/b] remove the line [i]engine\MoodyRain.pak[/i] from [i]Data\pak.cfg[/i] and delete [i]Engine\MoodyRain.pak[/i] (and the two [i]Engine\MoodyRain_*[/i] text files). The game rebuilds its original rain shaders on the next start.
+[*][b]Updating from 1.0.x:[/b] extract the new zip over the old one, the pak.cfg line stays. Older versions put their files into the game folder itself; you can delete them there: [i]MoodyRain_README.txt[/i] and [i]MoodyRain_CHANGELOG.md[/i] (1.0.2), or [i]README.txt[/i] and [i]CHANGELOG.md[/i] (only if they start with "MoodyRain"), [i]Install MoodyRain.bat[/i], [i]Uninstall MoodyRain.bat[/i] and [i]Data\pak.cfg.moodyrain_backup[/i] (1.0.0 / 1.0.1).
 [*][b]After a game update:[/b] Steam may restore [i]pak.cfg[/i] - just add the line again.
 [*]If a game patch changes the rain shader, wait for a MoodyRain update. Uninstalling always restores vanilla.
 [/list][/color][/size]
