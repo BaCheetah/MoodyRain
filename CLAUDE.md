@@ -57,6 +57,6 @@ python -I tools/build.py --game "<game>" --modtools "<KCD2Mod>"
 - **After a game patch**: if `build.py` reports a SHA-256 mismatch, extract the new vanilla `PostEffectsGame.cfx` from `Engine\Shaders.pak`, re-apply the changes manually and regenerate the patch.
 
 ## 5. Versions & Releases
-- **Last Released Version / Tag**: Nexus 1.0.x; 1.1.0 is prepared (2026-12-04). The tag `v1.1.0` and its GitHub release (source only, 2026-12-02) predate the final 1.1.0, which adds no-repeat drops, the new fly-by ramp and the tidy zip layout: on release move the tag to the release commit and update the GitHub release notes (draft: `dist/github-release-v1.1.0.md`).
+- **Last Released Version / Tag**: 1.1.0 / `v1.1.0` (tag and GitHub release 2026-12-04 on the release commit; Nexus upload by the user, Nexus still shows 1.0.x until then). The GitHub repo was recreated 2026-12-04 (old pre-rewrite commits gone); its releases v1.0.2 and v1.1.0 were created again, older tags came back through the mirror.
 - **Version Bump Checklist**: `VERSION`, `CHANGELOG.md` (new `## X.Y.Z` at the top), `README.md` (features), rebuild.
 - **Releases**: tag `vX.Y.Z`, title strictly `vX.Y.Z — <Feature 1>, <Feature 2> & <Feature 3>`, notes = bullet list of all changes since the last release. GitHub release = source only (link to Nexus); the mirror carries the tag but not the release, so create the release on GitHub after the push (`gh release create vX.Y.Z -R BaCheetah/MoodyRain --verify-tag`); upload `dist\MoodyRain-X.Y.Z.zip` to Nexus.
