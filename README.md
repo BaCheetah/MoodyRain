@@ -6,7 +6,7 @@
 
 **MoodyRain** reworks the `SceneRain` shader: instead of a tiled streak texture, every rain drop is generated individually, with its own position, length, speed and brightness. Rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you, and no rain that vanishes in daylight.
 
-> **Best together with [MoodyWeather](https://github.com/BaCheetah/MoodyWeather)** (believable weather changes and real drizzle on grey days, which MoodyRain draws as fine, sparse rain) and **[MoodyClouds](https://github.com/BaCheetah/MoodyClouds)** (volumetric clouds that read as real weather). All three work on their own.
+> **Best together with [MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** (believable weather changes and real drizzle on grey days, which MoodyRain draws as fine, sparse rain) and **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** (volumetric clouds that read as real weather). All three work on their own.
 
 ---
 
@@ -66,7 +66,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Installation
 
-1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`). Everything lands in `Engine\`: `MoodyRain.pak` plus `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md`; nothing is added to the game folder itself.
+1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`). Everything lands in `Engine\`: `MoodyRain.pak` plus `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md`; nothing is added to the game folder itself.
 2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
 
@@ -86,7 +86,7 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 | | |
 |---|---|
 | GPU | NVIDIA GeForce RTX 5070 Ti |
-| Resolution | 2560 × 1440, DLSS upscaling + DLSS Frame Generation |
+| Resolution | 2560 × 1440, DLSS upscaling + DLSS Frame Generation (via [KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored) |
 | Game | KCD2 1.5.6, Volumetric Effects on Ultra |
 
 ---
@@ -95,9 +95,9 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 
 | Mod | Why | Notes |
 |---|---|---|
-| **[MoodyWeather](https://github.com/BaCheetah/MoodyWeather)** (sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
-| **[MoodyClouds](https://github.com/BaCheetah/MoodyClouds)** (sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
-| **KCD2 Frame Generation** (DLSS 4 / Frame Generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
+| **[MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** ([source](https://github.com/BaCheetah/MoodyWeather), sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
+| **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** ([source](https://github.com/BaCheetah/MoodyClouds), sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
+| **[KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored** (DLSS 4 frame generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
 
 **Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.
 

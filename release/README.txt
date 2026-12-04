@@ -1,10 +1,11 @@
 MoodyRain - rain that falls like rain, for Kingdom Come: Deliverance II
-https://github.com/BaCheetah/MoodyRain
+Nexus:  https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064
+Source: https://github.com/BaCheetah/MoodyRain
 
 Best together with its sister mods MoodyWeather (weather changes and drizzle on grey days) and
 MoodyClouds (volumetric clouds). All three work on their own:
-https://github.com/BaCheetah/MoodyWeather
-https://github.com/BaCheetah/MoodyClouds
+MoodyWeather: https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108
+MoodyClouds:  https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106
 
 INSTALL
   1. Extract this zip into your KCD2 game folder (the folder that contains Bin, Data and Engine),
@@ -40,3 +41,7 @@ NOTES
     Install manually as described above.
   - The line must come after engine\shadersbin.pak, otherwise the vanilla shader wins.
   - Do not combine with other mods that replace the rain shader or PostEffectsGame (e.g. "Better Rain").
+  - Developed and tested with "KCD2 - Native DLSS Frame Generation" by chronicallybored
+    (recommended for FPS headroom):
+    https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942
+    Fly-by drops are tuned for ~100 rendered fps; generated frames do not count.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Links**: the readme points to the Nexus pages of MoodyRain, MoodyClouds and MoodyWeather, and credits [KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored, which the Moody mods are developed and tested with.
+
 ## 1.1.0
 - **Sky-Lit Drops**:
   - Drops are lit by the sky instead of being lifted to a flat grey: the brightness of the sky is estimated from the scene, independent of where you look, so the rain looks the same looking up or ahead.
