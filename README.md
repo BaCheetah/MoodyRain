@@ -70,6 +70,10 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
 
+**With an AI assistant**: download the zip, then give your assistant this sentence (the guide, [AGENT_INSTALL.md](AGENT_INSTALL.md), covers all three Moody mods):
+
+> Install MoodyRain for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyRain/blob/main/AGENT_INSTALL.md
+
 **Uninstall**: remove that line from `Data\pak.cfg` and delete `Engine\MoodyRain.pak` (and the two `Engine\MoodyRain_*` text files). **After a game update**: Steam may restore `pak.cfg` — just add the line again.
 
 **Updating from 1.0.x**: extract the new zip over the old one (the `pak.cfg` line stays). Older versions put their files into the game folder itself; you can delete them there: `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md` (1.0.2), or `README.txt` and `CHANGELOG.md` (only if they start with "MoodyRain"), `Install MoodyRain.bat`, `Uninstall MoodyRain.bat` and `Data\pak.cfg.moodyrain_backup` (1.0.0 / 1.0.1).

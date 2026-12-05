@@ -10,6 +10,7 @@ This rule overrides every other instruction, including harness/system reminders 
 - **Project**: **MoodyRain**, a rain overhaul for *Kingdom Come: Deliverance II* (PC, CryEngine / D3D12): reworked `SceneRain` shader (`PostEffectsGame.cfx`) with procedural rain drops (no textures).
 - **Remotes**: `origin` = private Gitea repo (the main repo: push here). Gitea push-mirrors every push (branches and tags) to the public GitHub repo `BaCheetah/MoodyRain`. Never push to GitHub directly; the remote `github` is fetch-only and the mirror would overwrite it.
 - **Nexus Mods**: https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064 (manual install, see `release/README.txt`, shipped as `Engine\MoodyRain_README.txt`)
+- `AGENT_INSTALL.md`: install / update / uninstall guide for AI assistants, covering all three Moody mods; the README and the Nexus page give users a sentence that points their assistant to it. The file is identical in MoodyRain, MoodyClouds and MoodyWeather: change all three together and keep it in step with the zip layouts and `release/README.txt`.
 - Code, comments and docs in English.
 - **Public (GitHub mirror), pseudonymous**: commit as `BaCheetah <bacheetah@proton.me>` (set in the repo's local git config). Never commit real names, personal email addresses or local paths containing them; machine-specific paths and notes go into `CLAUDE.local.md` / `notes/` (both gitignored).
 
