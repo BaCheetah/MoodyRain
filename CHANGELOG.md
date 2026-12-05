@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
+- **Version Without Fly-By Drops**: a second download, *MoodyRain - No Fly-By Drops* (`MoodyRain-<version>-NoFlyBy.zip`), is the same mod without the drops that stream past the camera when you gallop. Their amount depends on the rendered frame rate, so with frame generation or below ~100 fps they can be much stronger than intended. Both versions install the same `Engine\MoodyRain.pak`: extract the other zip to switch.
 - **Links**: the readme points to the Nexus pages of MoodyRain, MoodyClouds and MoodyWeather, and credits [KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored, which the Moody mods are developed and tested with.
 - **Install with an AI assistant**: [AGENT_INSTALL.md](AGENT_INSTALL.md) guides an AI assistant through installing, updating and removing MoodyRain, MoodyClouds and MoodyWeather from the Nexus zips; the readme gives the sentence to hand it.
 

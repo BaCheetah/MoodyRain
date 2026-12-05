@@ -29,7 +29,7 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*][b]Even rain, dry interiors[/b] - the same rain in every view direction, and no rain bleeding around windows onto indoor walls.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
 [*][b]Rain that ebbs[/b] - when the rain stops, the drops thin out and fade with the rain sound instead of popping off.
-[*][b]Fly-by drops[/b] - galloping forward, a few drops stream past the camera as a subtle accent that builds up with your speed.
+[*][b]Fly-by drops[/b] - galloping forward, a few drops stream past the camera as a subtle accent that builds up with your speed. Not your thing? Take the optional file [b]MoodyRain - No Fly-By Drops[/b].
 [/list][/color][/size]
 
 [size=4][b]Installation[/b][/size]
@@ -38,7 +38,8 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*]Extract the zip into your game folder (the one containing [i]Bin[/i], [i]Data[/i] and [i]Engine[/i]). Everything lands in [i]Engine[/i]: MoodyRain.pak plus its readme and changelog. Nothing is added to the game folder itself.
 [*]Open [i]Data\pak.cfg[/i] in Notepad and add the line [b]engine\MoodyRain.pak[/b] directly below [i]engine\shadersbin.pak[/i], then save.
 [*]Start the game. The first launch compiles the rain shaders once (a short hitch at most).
-[/list][/color][/size]
+[/list]
+[b]Two versions:[/b] the main file has the fly-by drops; the optional file [b]MoodyRain - No Fly-By Drops[/b] is the same mod without them. Both install the same [i]Engine\MoodyRain.pak[/i], so you switch by extracting the other zip over it (the pak.cfg line stays).[/color][/size]
 
 [size=4][b]Installing with an AI Assistant[/b][/size]
 [size=3][color=#D4D4D8]Using an AI assistant that can work with files on your PC? Download the zip here, then give it this sentence:
@@ -59,7 +60,7 @@ Downloaded more than one Moody mod? Write "the Moody mods" and "the zips" instea
 [*][b]Not compatible[/b] with other mods that replace the rain shader or PostEffectsGame (e.g. Better Rain).
 [*]Works alongside regular Mods-folder mods.
 [*][b]Recommended:[/b] [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108]MoodyWeather[/url] (sister mod, Mods-folder mod) for weather changes and drizzle, and [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106]MoodyClouds[/url] (sister mod, cloud shader) for the sky above the rain.
-[*][b]Frame generation:[/b] works with [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942]KCD2 - Native DLSS Frame Generation[/url] by chronicallybored, which gives the heavier rain and clouds FPS headroom. Fly-by drops are tuned for ~100 rendered fps; generated frames do not count.
+[*][b]Frame generation:[/b] works with [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942]KCD2 - Native DLSS Frame Generation[/url] by chronicallybored, which gives the heavier rain and clouds FPS headroom. Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. With frame generation or a lower frame rate they come earlier and stronger - too many? Take the No Fly-By Drops version.
 [/list][/color][/size]
 
 [size=4][b]Source & Credits[/b][/size]

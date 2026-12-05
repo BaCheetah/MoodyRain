@@ -60,7 +60,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ### 9. Rain That Ebbs & Fly-By Drops
 - **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
-- **Fly-by drops**: galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that builds up gently with your speed (just a few at a normal gallop, the full effect at top speed).
+- **Fly-by drops**: galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that builds up gently with your speed (just a few at a normal gallop, the full effect at top speed). Not your thing? Take the *No Fly-By Drops* version (see Installation).
 
 ---
 
@@ -69,6 +69,8 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`). Everything lands in `Engine\`: `MoodyRain.pak` plus `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md`; nothing is added to the game folder itself.
 2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
+
+**Two versions**: the main file has the fly-by drops; the optional file *MoodyRain - No Fly-By Drops* (`MoodyRain-x.y.z-NoFlyBy.zip`) is the same mod without them. Both install the same `Engine\MoodyRain.pak`, so you switch by extracting the other zip over it (the `pak.cfg` line stays). The fly-by drops are tuned for ~100 rendered fps: with frame generation or a lower frame rate they come earlier and stronger.
 
 **With an AI assistant**: download the zip, then give your assistant this sentence (the guide, [AGENT_INSTALL.md](AGENT_INSTALL.md), covers all three Moody mods):
 
@@ -101,7 +103,7 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 |---|---|---|
 | **[MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** ([source](https://github.com/BaCheetah/MoodyWeather), sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
 | **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** ([source](https://github.com/BaCheetah/MoodyClouds), sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
-| **[KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored** (DLSS 4 frame generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. |
+| **[KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored** (DLSS 4 frame generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count (too many? take the *No Fly-By Drops* version). |
 
 **Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.
 

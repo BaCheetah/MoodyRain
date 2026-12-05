@@ -18,6 +18,14 @@ INSTALL
          engine\MoodyRain.pak
   3. Start the game. The first start after installing compiles the rain shaders once (a short hitch at most).
 
+TWO VERSIONS
+  Main file:     MoodyRain-x.y.z.zip          with fly-by drops (drops streaming past the camera
+                                              when you gallop)
+  Optional file: MoodyRain-x.y.z-NoFlyBy.zip  the same mod without fly-by drops
+  Both install the same Engine\MoodyRain.pak: to switch, extract the other zip and let it overwrite
+  the pak (the pak.cfg line stays). The fly-by drops are tuned for ~100 rendered fps; with frame
+  generation or a lower frame rate they come earlier and stronger.
+
 UNINSTALL
   Remove the line "engine\MoodyRain.pak" from Data\pak.cfg and delete Engine\MoodyRain.pak
   (and Engine\MoodyRain_README.txt / Engine\MoodyRain_CHANGELOG.md).
@@ -44,4 +52,5 @@ NOTES
   - Developed and tested with "KCD2 - Native DLSS Frame Generation" by chronicallybored
     (recommended for FPS headroom):
     https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942
-    Fly-by drops are tuned for ~100 rendered fps; generated frames do not count.
+    Fly-by drops are tuned for ~100 rendered fps; generated frames do not count
+    (too many? take the NoFlyBy version, see TWO VERSIONS).

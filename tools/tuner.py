@@ -498,7 +498,7 @@ class App:
             return messagebox.showwarning('Game is running', 'Close KCD2 first: the pak is locked while it runs.')
         self.save()
         self.run([[sys.executable, '-I', BUILD_DEV, '--adopt', self.cfi_path],
-                  [sys.executable, '-I', BUILD, '--game', self.game, '--modtools', self.modtools],
+                  [sys.executable, '-I', BUILD, '--game', self.game, '--modtools', self.modtools, '--variant', 'main'],
                   self.install_release],
                  'Adopting values, building and installing the release pak (~1 min)...',
                  on_success=self.after_adopt)

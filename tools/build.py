@@ -1,6 +1,6 @@
 """Build MoodyRain from your own KCD2 installation.
 
-  python -I tools/build.py --game "<KCD2 folder>" --modtools "<KCD2 Mod Tools folder>" [--from-work]
+  python -I tools/build.py --game "<KCD2 folder>" --modtools "<KCD2 Mod Tools folder>" [--from-work] [--variant NAME]
 
 Steps
   1. reads PostEffectsGame.cfx from your game's Shaders.pak
@@ -9,6 +9,8 @@ Steps
   3. compiles posteffectsgame.cfxb with the official ShaderCacheGen (required: the game does not compile shaders
      itself, a pak without the cfxb shows the vanilla rain)
   4. writes dist/package/Engine/MoodyRain.pak and dist/MoodyRain-<version>.zip (ready for Nexus Mods)
+  5. the same for every variant: NoFlyBy (no fly-by drops, MR_FLY_P 0) -> dist/package-NoFlyBy/,
+     dist/MoodyRain-<version>-NoFlyBy.zip (Nexus optional file). --variant main / NoFlyBy builds only that one.
 
 --game / --modtools default to the environment variables KCD2_GAME / KCD2_MODTOOLS.
 The pipeline itself is tools/_moodykit/shader.py (generated from the MoodySuite toolkit).
@@ -23,7 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOD = shader.ShaderMod(ROOT, 'MoodyRain', 'MR',
                        cfx='Shaders/HWScripts/CryFX/PostEffectsGame.cfx',
                        cfxb='Shaders/Cache/D3D12/posteffectsgame.cfxb',
-                       patch='src/shader/SceneRain.patch.json')
+                       patch='src/shader/SceneRain.patch.json',
+                       variants={'NoFlyBy': {'MR_FLY_P': '0.0f'}})
 
 # names the other tools (tuner.py, build_dev.py) use
 CFX, CFXB, PKG, DIST, PAK_NAME = MOD.cfx, MOD.cfxb, MOD.pkg, MOD.dist, MOD.pak_name
