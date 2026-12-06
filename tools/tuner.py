@@ -40,6 +40,9 @@ RANGES = {
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
     'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
+    'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2),
+    'MR_GUST_AMP': (0, 1), 'MR_GUST_PERIOD': (1, 20), 'MR_ANGLE_SPREAD': (0, 0.6),
+    'MR_CURTAIN': (0, 1), 'MR_CURTAIN_SIZE': (1, 20), 'MR_CURTAIN_SPEED': (0, 10), 'MR_VEIL': (0, 1),
 }
 
 # hover help: what the value does and which way it pushes the look
@@ -146,6 +149,22 @@ HELP = {
                      'avgLum×1000 · rain strength.',
     'MR_BRIGHT_MASTER': 'Overall drop brightness, acts on everything.\n'
                         '↓ darker, subtler drops · ↑ brighter. Does not change the opacity.',
+    'MR_WIND_SPEED_BASE': 'Wind estimate: the engine fall speed without intensity and wind (m/s; engine: 4).\n'
+                          'Only change it if the engine value changes.',
+    'MR_WIND_REF': 'Wind (m/s) that gives a 45° extra slant at MR_WIND_TILT 1.\n'
+                   '↓ the rain leans more at the same wind · ↑ less.',
+    'MR_WIND_TILT': 'Extra slant with the real wind, on top of the engine tilt. 0 = engine only.\n'
+                    '↑ the rain leans more into the wind.',
+    'MR_GUST_AMP': 'Gusts: slow swing of the whole slant (share of the slant). 0 = steady.\n'
+                   '↑ stronger swings.',
+    'MR_GUST_PERIOD': 'Gusts: seconds per swing.\n↓ faster, nervous gusts · ↑ slow drift.',
+    'MR_ANGLE_SPREAD': 'Angle spread: each column grid and rain layer gets its own slant, ± this share of the '
+                       'total slant. 0 = all streaks parallel.\n↑ more varied, less ruled-looking rain.',
+    'MR_CURTAIN': 'Curtains: bright and dim bands drifting through the rain. 0 = off.\n↑ stronger bands.',
+    'MR_CURTAIN_SIZE': 'Curtains: band size in metres.\n↓ fine flicker · ↑ broad sheets.',
+    'MR_CURTAIN_SPEED': 'Curtains: drift speed in m/s.\n↑ the bands move faster with the wind.',
+    'MR_VEIL': 'Veil: faint even haze of rain on the far layers, growing with the rain intensity. 0 = off.\n'
+               '↑ denser haze.',
 }
 
 # soft rainy palette
