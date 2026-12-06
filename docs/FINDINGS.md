@@ -91,3 +91,76 @@ view, same fixed camera):
   equals `work/PostEffectsGame.cfx` (modulo CRLF) and the tested dev build `w100gs` except for the tuning block /
   include line, with the same define values. NoFlyBy differs from main only in `MR_FLY_P`. cfxb: main 102743
   bytes, NoFlyBy 102734 (1.1.1: 99350 / 99341).
+
+## 5. Dark drops against the sky, rain inside walls (2026-12-06 evening, Nexus feedback, MoodyBot `experiments/sky_shadow.py`, dev pak `MR_DEBUG_VIEW` 1 / 2)
+- Report (Nexus, a user on 1.1.1): the rain "looks black and a bit dirty". Seen in game: drops are dark streaks in
+  front of the sky and light streaks in front of trees and walls. Cause is our own 1.1.0 design, not the engine:
+  the drop colour sits between ground and sky (`litCol`, `CHANGELOG` 1.1.0 "darker streaks against the sky") and
+  the rain is alpha blended, so every drop darker than its background pulls it down; the darker rim
+  (`MR_RIM_BRIGHT` 0.35) adds dark outlines.
+- Second request: with the wind slant (§4) drops seem to come out of house walls. Cause: the engine's occlusion
+  (`SceneRainOccAccumulatePS`, same cfx) marches the view ray through the top-down `TS_RainOcclusion` map and sums
+  the free samples, so a drop is drawn as soon as any part of the ray in front of the scene is under open sky
+  (porch roofs leak), and the map is tested straight down: the lee of a wall under 25-35° slant counts as open.
+  The occlusion pass has no wind (`sceneRainMtx` lives only in the rain pass's cbuffer), so it cannot be slanted there.
+- `rnHDRToneMapTex` (t5 of the rain pass) is the adapted 1×1 luminance target of `HDRPostProcess.cfx`:
+  `.x` = adapted log-average luminance, `.y` = adapted log-average **illuminance** (`HDRSampleLumInitialPS`:
+  luminance / GBuffer albedo × π, emissive pixels such as the sky counted as albedo 0.2). The exposure follows `.y`
+  (`ComputeExposure(vAdaptedLum.y)`, unless the legacy mode `%_RT_SAMPLE4`). For an overcast sky E = π Lsky, so
+  with sky fraction s the average is π Lsky 5^s → second sky estimate `skyLumY = .y / (π 5^s)`.
+- Debug row 5 (illuminance ×1000, illuminance / luminance, `skyLumY / skyLum`, reprojection error in px),
+  foggy_storm_B 15 h, rain 1.0:
+
+  | View | sky fraction | avgLum | .y / .x | skyLumY / skyLum |
+  |---|---|---|---|---|
+  | treeline ahead | 0.33 | 0.066 | 43.3 | 0.78 |
+  | treeline up 30° | 0.67 | 0.171 | 25.0 | 0.85 |
+  | street (Kuttenberg) y000 | 0.11 | 0.0030 | 28.7 | 0.40 |
+  | street y090 / y180 / y270 | 0.00 / 0.11 / 0.22 | | 32.2 / 50.4 / 33.4 | 0.31 / 0.59 / 0.48 |
+  | lane (weather did not take: sun) y000 | 0.11 | | 37.4 | 0.43 |
+
+  The luminance model (`avgLum / MR_SKY_GROUND_RATIO^(1-s)`) agrees within ~20 % when much sky is on screen but
+  overestimates the sky 2-3× at low sky fractions: with it the lifted drops glowed white against the dark dusk sky
+  of the street. The illuminance estimate is the default (`MR_SKY_EST` 1).
+- **Sky backdrop** (new): where the depth behind the pixel is sky (`skyW`), the drop colour is
+  `max(colour, MR_SKY_LIFT × skyEst)` and its alpha × `MR_SKY_ALPHA` (0.7). 1.15 read nearly invisible against the
+  dark street sky, candidate 1.3. A/B with the installed pak (`fcf1c1ab`, night-6 release values): treeline
+  looking up, old = faint dark specks, new = light, subtle streaks; against trees unchanged.
+- **Rain shadow** (new): the drop's world position is rebuilt in the PS from `baseTC` exactly as the VS built it
+  (rain matrix, wind shear, wobble): reprojection error 0.03 px. From there 5 steps up the slanted rain axis
+  (`MR_SHADOW_LEN` 3 m, quadratic spacing), each projected with `CV_ViewProjMatr` and tested against the depth
+  buffer; a step 0.05..`MR_SHADOW_THICK` (1.5 m) behind a surface counts as sheltered. Only pixels with a drop
+  (`alpha > 0.003`) run it. Dev view 2 tints sheltered drops red instead of hiding them: no red at the treeline
+  (trees in front are ignored by the thickness test); in the street red only under a tree canopy in front of a house
+  wall (foliage counts as shelter on screen, the engine map ignores foliage). Limit: occluders off screen are unknown.
+  Cost not measured yet (MoodyBench `mb_ab` before a release).
+- BetterRain 2.4 (Nexus, looked at for ideas only, nothing taken): ships a complete shader set and shader cache of a
+  pre-1.5 game version (its `PostEffectsGame.cfx` lacks the 1.5 dynamic rain view size, `gRainOccMax` is the old
+  constant 64) plus its own rain textures; its drop colour is one value per frame from `rnHDRToneMapTex.y`, no dark
+  rim, softer depth fade. Not run in game: it would replace every shader, MoodyClouds included.
+
+## 6. Gentler slant for drizzle, soft slant limit; wind over a weather blend (2026-12-06 evening, MoodyBot `experiments/wind_tilt.py`, dev pak `MR_DEBUG_VIEW` 1)
+- Request after playing the §5 candidate: blending foggy_storm → summer_overcast did not visibly change the rain
+  angle; drizzle should lean less, the strongest slant a little less.
+- **The wind does not change during a blend**: `BlendTimeOfDay("summer_overcast", 1, true)` from foggy_storm at
+  time ratio 60, 10 samples over 90 s real (1.5 game hours): `System.GetWind()` stayed at 1.70 m/s (x 0.47 → 0.55,
+  y −1.63 → −1.61), slant 9.5-12.7° (gusts). The wind is set when a profile is set hard (`BlendTimeOfDay(p, 0)`):
+  foggy_storm_B gave 3.04 m/s, then 5.71 m/s at the next set (same hour); foggy_storm 4.40 m/s, then 1.70 m/s;
+  foggy_drizzly 0.30 m/s. So the angle follows the wind of the last hard weather set, not the profile blended to.
+- New values: `MR_WIND_DRIZZLE` 0.4 (share of the extra slant `MR_WIND_TILT × wind / MR_WIND_REF` in drizzle,
+  rising with `rainHLo` to 1 at light rain, `MR_HEAVY_RAIN`), `MR_WIND_MAX_TAN` 1.0 (soft limit
+  `tan = limit × tanh(slant / limit)`, after the gust factor). Computed without gusts, engine tilt included:
+  1.3 m/s rain 9.8 → 9.7°, drizzle 5.4°; 3.3 m/s 23.7 → 22.5°, drizzle 13.4°; 5.7 m/s 37.2 → 32.7°, drizzle 21.6°;
+  8.8 m/s 49.6 → 39.5°, drizzle 29.6°.
+- Measured (debug row 4, total slant incl. gusts): foggy_storm_B 3.0 m/s downpour 24.9°; 5.7 m/s light rain (p1.y
+  0.8) 37.1° / 26.9° (two gust phases), drizzle (p1.y 0.2) 22.9° (expected 23.5° at gust 1); foggy_storm 4.4 m/s
+  downpour 26.7°; foggy_drizzly 0.3 m/s drizzle 2.0°. Engine tilt (row 3) 5.77° at 3.0 m/s, 10.77° at 5.7 m/s,
+  3.24° at 1.7 m/s.
+- Candidate pak `0dd9bf5c` (NoFlyBy, §5 + these two values) installed for play.
+
+## 7. Extra slant read from the engine tilt (2026-12-06 evening, with MoodyWeather `RAIN_WIND`, its `docs/FINDINGS.md` §27)
+- The extra slant used the wind from `p0.x − 4 − p1.y / 8`, which a weather mod cannot change. It now uses
+  `tan(engine tilt) × MR_WIND_ENGINE_RWS` (30): identical at the default `wh_env_RainWindStrength` (tan × 30 = |wind|
+  to 3 digits, §1), and when MoodyWeather moves the cvar the whole slant follows. Measured storm → overcast blend:
+  total slant ~33° → ~16° (mid) → ~13°, ~11° after `mw_off` at 1.7 m/s. Without MoodyWeather nothing changes.
+- Candidate pak `035e10bd` (NoFlyBy, §5 + §6 + this) installed for play together with the MoodyWeather build.

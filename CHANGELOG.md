@@ -2,6 +2,9 @@
 
 ## Unreleased
 - **Rain in the Wind**: the rain leans with the real wind strength (the engine tilts it only 2–11° at normal winds), swings with slow gusts, every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Cost about 0.15–0.25 ms.
+- **Light Rain Against the Sky**: drops in front of the sky are no longer darker than the sky (they read as dark, dirty streaks); they stay light and subtle, as against trees and walls. The sky brightness now comes from the game's own light measurement, so the drops look right in town at dusk too.
+- **Rain Shadow**: drops below roofs and in the lee of walls fade out, so slanted rain no longer seems to come out of house walls or fall under porch roofs.
+- **Calmer Drizzle, Softer Storm Angle**: drizzle leans much less in the wind, and the strongest slants are pulled in a little. With MoodyWeather the slant follows the weather.
 
 ## 1.1.1
 - **Version Without Fly-By Drops**: a second download, *MoodyRain - No Fly-By Drops* (`MoodyRain-<version>-NoFlyBy.zip`), is the same mod without the drops that stream past the camera when you gallop. Their amount depends on the rendered frame rate, so with frame generation or below ~100 fps they can be much stronger than intended. Both versions install the same `Engine\MoodyRain.pak`: extract the other zip to switch.

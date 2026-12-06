@@ -38,11 +38,14 @@ RANGES = {
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 1), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 2), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
-    'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2),
+    'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2), 'MR_WIND_DRIZZLE': (0, 1), 'MR_WIND_MAX_TAN': (0.3, 3),
+    'MR_WIND_ENGINE_RWS': (5, 60),
     'MR_GUST_AMP': (0, 1), 'MR_GUST_PERIOD': (1, 20), 'MR_ANGLE_SPREAD': (0, 0.6),
     'MR_CURTAIN': (0, 1), 'MR_CURTAIN_SIZE': (1, 20), 'MR_CURTAIN_SPEED': (0, 10), 'MR_VEIL': (0, 1),
+    'MR_SKY_LIFT': (0, 2), 'MR_SKY_ALPHA': (0, 1), 'MR_SKY_EST': (0, 1),
+    'MR_SHADOW': (0, 1), 'MR_SHADOW_LEN': (0.5, 8), 'MR_SHADOW_THICK': (0.2, 5),
 }
 
 # hover help: what the value does and which way it pushes the look
@@ -165,6 +168,26 @@ HELP = {
     'MR_CURTAIN_SPEED': 'Curtains: drift speed in m/s.\n↑ the bands move faster with the wind.',
     'MR_VEIL': 'Veil: faint even haze of rain on the far layers, growing with the rain intensity. 0 = off.\n'
                '↑ denser haze.',
+    'MR_WIND_ENGINE_RWS': 'Wind: the engine default of wh_env_RainWindStrength (30). The extra slant reads the wind '
+                          'from the engine tilt, so a weather mod that changes the cvar moves the whole slant. '
+                          'Leave at 30.\n↓ more slant · ↑ less slant.',
+    'MR_WIND_DRIZZLE': 'Wind: share of the extra slant in drizzle; it rises to the full slant at light rain.\n'
+                       '↓ drizzle falls steeper · 1 = same slant as rain.',
+    'MR_WIND_MAX_TAN': 'Wind: soft limit of the total slant (tan, 1 = 45°). Small slants stay, the strongest '
+                       'are pulled in.\n↓ flatter cap · ↑ almost no limit.',
+    'MR_SKY_LIFT': 'Sky backdrop: drops in front of the sky are never darker than this many times the estimated sky '
+                   'brightness. 0 = off (dark, dirty streaks against the sky).\n↓ drops vanish against the sky · '
+                   '↑ light streaks against the sky.',
+    'MR_SKY_ALPHA': 'Sky backdrop: opacity of the drops in front of the sky (share of their normal opacity).\n'
+                    '↓ subtler against the sky.',
+    'MR_SKY_EST': 'Sky estimate: 0 = from the average scene brightness (MR_SKY_GROUND_RATIO), 1 = from the '
+                  "engine's average illuminance (the value the exposure follows).",
+    'MR_SHADOW': 'Rain shadow: drops below or behind a roof or wall that is on screen fade out (screen-space test '
+                 'along the slanted rain). 0 = off.\n↑ stronger shelter.',
+    'MR_SHADOW_LEN': 'Rain shadow: how far up the rain axis the test looks, in metres.\n↑ catches higher roofs, '
+                     'but also tree canopies.',
+    'MR_SHADOW_THICK': 'Rain shadow: thickness of a roof or wall in metres; surfaces further in front are '
+                       'ignored.\n↓ fewer false shadows from objects in front · ↑ catches thicker walls.',
 }
 
 # soft rainy palette
