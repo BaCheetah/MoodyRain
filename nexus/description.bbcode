@@ -19,14 +19,16 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [size=3][color=#D4D4D8][list]
 [*][b]Procedural drops[/b] - every drop has its own position, length, width and brightness. Nothing repeats, no dotted lines, and big drops never come back at the same spot.
 [*][b]Motion-blur length[/b] - fast drops leave longer streaks than slow ones.
-[*][b]Parallel rain[/b] - all layers share one wind slant, no more criss-crossing planes. The vanilla sideways drift is removed.
+[*][b]Parallel rain[/b] - all layers share one slant, no more criss-crossing planes. The vanilla sideways drift is removed.
+[*][b]Rain in the wind[/b] - the slant follows the real wind and swings with slow gusts, every streak grid has its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour. With MoodyWeather the slant follows the weather: storms lean the rain more, fog lets it fall steeper.
 [*][b]World-anchored parallax[/b] - walk sideways and near drops pass you faster than far ones.
 [*][b]Depth field[/b] - walking or riding forward, drops fade in as you reach them and fade out as you pass them.
 [*][b]Independent columns[/b] - every narrow column of rain falls with its own speed.
-[*][b]Sky-lit drops[/b] - drops take their light from the sky, the same whether you look up or ahead: light streaks against trees, darker streaks against the sky, no grey veil. Fires and lamps pick out the drops around them.
+[*][b]Sky-lit drops[/b] - drops take their light from the sky, the same whether you look up or ahead: light streaks against trees and walls, light and subtle in front of the sky, no grey veil and no dark, dirty streaks. Fires and lamps pick out the drops around them.
 [*][b]Day & night[/b] - drops are lit like small lenses and follow the real scene brightness, so rain stays subtle at night.
 [*][b]Drizzle to downpour[/b] - sparse, fine drizzle up to a dense downpour with big drops, following the game's rain intensity (made for MoodyWeather's drizzle).
 [*][b]Even rain, dry interiors[/b] - the same rain in every view direction, and no rain bleeding around windows onto indoor walls.
+[*][b]Rain shadow[/b] - drops below roofs and in the lee of walls fade out: slanted rain no longer comes out of house walls or falls under porch roofs.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
 [*][b]Rain that ebbs[/b] - when the rain stops, the drops thin out and fade with the rain sound instead of popping off.
 [*][b]Fly-by drops[/b] - galloping forward, a few drops stream past the camera as a subtle accent that builds up with your speed. Not your thing? Take the optional file [b]MoodyRain - No Fly-By Drops[/b].

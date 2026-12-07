@@ -27,7 +27,7 @@
     "#define MR_LEN_DRIZZLE        0.45f",
     "#define MR_LEN_RAIN           0.84f",
     "#define MR_LEN_DOWNPOUR       1.0f",
-    "#define MR_ALPHA_DRIZZLE      0.6f",
+    "#define MR_ALPHA_DRIZZLE      0.7f",
     "#define MR_ALPHA_RAIN         0.76f",
     "#define MR_ALPHA_DOWNPOUR     0.72f",
     "// drops",

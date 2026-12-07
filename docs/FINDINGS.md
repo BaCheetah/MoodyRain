@@ -164,3 +164,27 @@ view, same fixed camera):
   to 3 digits, §1), and when MoodyWeather moves the cvar the whole slant follows. Measured storm → overcast blend:
   total slant ~33° → ~16° (mid) → ~13°, ~11° after `mw_off` at 1.7 m/s. Without MoodyWeather nothing changes.
 - Candidate pak `035e10bd` (NoFlyBy, §5 + §6 + this) installed for play together with the MoodyWeather build.
+
+## 8. Drizzle drawn a little stronger (2026-12-06 late, MoodyBot `experiments/sky_shadow.py --weather foggy_drizzly --rain 0.025`)
+- Request after playing `035e10bd`: with the light sky backdrop (§5: `MR_SKY_ALPHA` 0.7, drops lifted to the sky)
+  drizzle is hardly visible any more. `MR_ALPHA_DRIZZLE` 0.6 → 0.7 (+17 % opacity at the drizzle anchor, fading
+  into the unchanged `MR_ALPHA_RAIN` 0.76 at light rain); against the sky drizzle now draws at 0.49 instead of 0.42
+  of the drop alpha.
+- Pak `5f8b1a2c` (NoFlyBy, built from the patch) installed for play. The bot A/B was paused by the user after the
+  new-pak pass (treeline ahead / up / side, street at four headings, 15 h); the old-pak pass is still open. In the
+  1280-wide OBS stills drizzle at 0.025 is barely visible at all: a comparison needs full-size crops.
+
+## 9. Cost of the 1.2.0 release rain (2026-12-07, MoodyBot `experiments/clouds_cost.py --tag r120 --cvar r_Rain --weather foggy_storm --runs 3`, run notes MoodyBot `notes/cost_2026-12-07/`)
+- Release paks installed (MoodyRain 1.2.0 main, MoodyClouds 1.1.0 before the base relief), Trosky pool save,
+  `t_castle_glade` cam, foggy_storm, rain pinned at 1.0, 13 h; `WHGame.dll` vanilla (as
+  users have it). Paired cost of the whole rain pass (`mb_ab r_Rain 0 2 8 6`, on minus off, ms):
+
+  | View | run 1 | run 2 | run 3 |
+  |---|---|---|---|
+  | mixed | +1.036 | +1.046 | +1.007 |
+  | sky 40° | +0.987 | +0.995 | +1.041 |
+
+- About **1.0 ms** in both views (1.1.1: 0.73-0.84, `w100gs` wind build 0.90-1.07 in §3, same script and scene).
+  The rain-off frame time moved between runs (7.9-11.6 ms) while the paired cost stayed within ±0.03 ms.
+- Vanilla rain in the same scene not measured yet (the vanilla pass was cut for time; brief for the night shift in
+  MoodyBot `reports/cost_2026-12-07/`).

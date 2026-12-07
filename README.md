@@ -29,8 +29,10 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - **Nothing repeats**: every drop has its own hash and nothing tiles sideways, so there are no dotted lines and no thick lines. While falling, a column only repeats its pattern after far more than you can see, so big drops never come back at the same spot.
 - Far drops are widened to the pixel size instead of flickering, so the background reads as haze.
 
-### 2. Parallel Rain
-- All layers now lean in the **same** direction (wind), with a third of the vanilla wobble. No more criss-crossing planes.
+### 2. Parallel Rain in the Wind
+- All layers now lean in the **same** direction, with a third of the vanilla wobble. No more criss-crossing planes.
+- **Rain in the wind**: the slant follows the real wind strength (the engine leans the rain only 2–11° at normal winds) and swings with slow gusts; every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour, and the strongest slants are softly limited.
+- **With MoodyWeather** the slant follows the weather: storms lean the rain more, overcast and fog let it fall steeper, and the angle changes smoothly with every weather blend.
 - The vanilla sideways drift is removed, so layers no longer rotate around you.
 
 ### 3. World-Anchored Parallax
@@ -42,7 +44,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - Every layer gets its own random seed and a slightly different fall speed (±12 %).
 
 ### 5. Sky-Lit Drops, Day & Night
-- **Lit by the sky**: drops take their light from the sky, estimated from the scene and independent of where you look. Their brightness sits between the dark ground and the bright sky, so they show as light streaks against trees and as darker streaks against the sky, never as a flat grey veil.
+- **Lit by the sky**: drops take their light from the sky, measured from the scene by the game's own light measurement and independent of where you look, so they also look right in town at dusk. They show as light streaks against trees and walls, and stay light and subtle in front of the sky instead of turning into dark, dirty streaks; never a flat grey veil.
 - **Bright lights**: fires, lamps and other bright sources pick out the drops around them.
 - **Drops act like small lenses**: the core picks up the brighter light from above and the rim stays darker, the way a backlit drop looks.
 - **Day and night** follow the real scene brightness, so rain at night stays subtle.
@@ -51,9 +53,10 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - The look follows the engine's rain intensity: **drizzle** is sparse, fine and short, **light rain** fuller, a **downpour** dense with bigger drops and longer streaks.
 - The lowest intensities the game draws are real drizzle, made for MoodyWeather's grey drizzle days.
 
-### 7. Even Rain, Dry Interiors
+### 7. Even Rain, Dry Interiors, Rain Shadow
 - The rain has the same strength in every view direction (vanilla thinned it out when you looked up).
 - Inside houses, rain no longer bleeds around windows and doors onto the walls.
+- **Rain shadow**: drops below roofs and in the lee of walls fade out, so slanted rain no longer seems to come out of house walls or fall under porch roofs.
 
 ### 8. Atmospheric Distance
 - Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
@@ -86,7 +89,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Performance & Tested Setup
 
-MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). No FPS numbers have been measured yet; reports with your GPU and resolution are welcome.
+MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.2.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.0 ms**, looking ahead as well as up at the sky (1.1.1 in the same scene: about 0.8 ms; the rain in the wind and the rain shadow are the difference). Reports with your GPU and resolution are welcome.
 
 **Developed and tested on**
 | | |
