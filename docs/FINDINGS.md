@@ -188,3 +188,34 @@ view, same fixed camera):
   The rain-off frame time moved between runs (7.9-11.6 ms) while the paired cost stayed within ±0.03 ms.
 - Vanilla rain in the same scene not measured yet (the vanilla pass was cut for time; brief for the night shift in
   MoodyBot `reports/cost_2026-12-07/`).
+
+## 10. Vanilla rain in the same scene; extra cost of MoodyRain 1.2.0 (2026-12-07 morning, MoodyBot night 7 block K, `clouds_cost.py --cvar r_Rain --weather foggy_storm`, `WHGame.dll` vanilla)
+- Same scene and script as §9. Drift probe first: 1.2.0 again (`r120b`, MoodyClouds 1.1.1 installed): mixed
+  +1.020 / +0.975, sky +0.914 / +0.923 ms, within 0.15 ms of §9, so the conditions held.
+- Vanilla rain (`r120` pak line off, user cache moved aside), three runs: mixed +0.147 / +0.150 / +0.125, sky
+  +0.114 / +0.116 / +0.134 ms.
+- **Extra cost of MoodyRain 1.2.0 over the vanilla rain: about +0.85 ms (mixed) and +0.85 ms (sky)** in a full
+  storm at 2560×1440 (RTX 5070 Ti class GPU). The vanilla rain pass is nearly free (~0.13 ms); MoodyRain's cost is
+  the drop layers and the fly-by drops.
+- Caveat (MoodyBot FINDINGS §32): paired costs move with the game's launch state. Both rain runs launched with the
+  game window in front; the clouds' cost moved by ~1.5 ms between states, the rain's was not checked across states.
+
+## 11. Rain pulsing in the night-7 showcase: not the rain, the OBS dedupe (2026-12-07 afternoon, user review of the night-7 cut; MoodyBot night-7 render, MoodyRain 1.2.0 main `d37446c7`, night 5 = 1.1.1 NoFlyBy `961382d4`)
+- User, after watching the cut: the rain often seems to fade in and out, "as if the opacity followed a curve and
+  repeated", strongest around 01:40 (`k_pond_drizzle` / `k_treeline_drizzle`, static camera, rain override 0.12 /
+  0.2).
+- First suspect was 1.2.0's curtains (`MR_CURTAIN` 0.4: density ×0.66–1.28 in ~6 m bands drifting at up to 3 m/s).
+  Ruled out by measurement (MoodyBot `qc.py pulse`: mean frame-to-frame difference of the top-centre quarter,
+  0.5 s mean, p95 / p5):
+
+  | clip (1–9 s) | deduped OBS copy (in the cut) | fixed-step frames (`_moody.mp4`) | real-time OBS clip |
+  |---|---|---|---|
+  | `k_pond_drizzle` 1.2.0 | 1.58 | 1.20 | 1.21 |
+  | `k_treeline_drizzle` 1.2.0 | 1.45 | 1.19 | 1.21 |
+  | `k_pond_drizzle` 1.1.1 (night 5) | 1.13 | 1.16 | – |
+
+  The game's own frames do not pulse, with 1.2.0 on the fixed step or in real time. The pulse is made by the
+  dedupe of the OBS copy: MoodyLab `cut.py dedupe` picked an evenly placed plan that drifts against the game's real
+  frame cadence, so repeats and skips come in waves (MoodyBot FINDINGS §34). The curtains stay as they are.
+- Test paks built for the A/B (not needed now): `MR_CURTAIN` 0 `b12dee56`, 0.15 `cd620057` (MoodyBot
+  `notes/fix_2026-12-07/paks/`).
