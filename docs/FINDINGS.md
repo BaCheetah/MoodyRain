@@ -219,3 +219,59 @@ view, same fixed camera):
   frame cadence, so repeats and skips come in waves (MoodyBot FINDINGS §34). The curtains stay as they are.
 - Test paks built for the A/B (not needed now): `MR_CURTAIN` 0 `b12dee56`, 0.15 `cd620057` (MoodyBot
   `notes/fix_2026-12-07/paks/`).
+
+## 12. The rain sound has levels, the picture did not follow them (2026-12-08 night 8, MoodyBot `experiments/rain_audio.py`, FMOD banks read with MoodyBot `tools/fmod_bank.py`'s RIFF walk; release 1.2.0 NoFlyBy installed, Kuttenberg `k_treeline` player point, 13 h, `cloudy_frequent_showers`, director off, rain override in steps, 20 s settle + 20 s OBS recording per step, up and down)
+- User report: "the rain shows no really visible change when the audio changes".
+- **The sound**: one FMOD event for all intensities (MoodyWeather FINDINGS §18), driven by the RTPC
+  `rain_intensity`, defined in `kcd_streamed.bank` (not `kcd.bank`). 40 waveform instruments carry a trigger range on
+  it (two floats after the parameter's GUID in the `INST` chunk): starts at 0.0, 0.01, 0.02, 0.0345, 0.05 (16 of
+  them), 0.09, 0.15, 0.19-0.21, 0.31, 0.34, 0.59, 0.65; ends at 0.34, 0.39, 0.45, 0.79, 0.9 (several events share the
+  parameter: tents, barns, monastery, drips). 80 parameter layouts automate volumes on it (not decoded).
+- **Measured** (mono RMS of the recording and band levels in dBFS; the 2-8 kHz band is the rain hiss, 0.3-2 kHz the
+  body):
+
+  | intensity | RMS | 0.3-2 kHz | 2-8 kHz | reads as |
+  |---|---|---|---|---|
+  | 0.012-0.03 | -57..-60 | -61..-65 | -60..-63 | near silent: single drops |
+  | 0.05 | -49.7 | -53.1 | -54.3 | **step**: rain starts (+7 dB) |
+  | 0.07 / 0.1 | -46.8 / -43.9 | -53.3 / -51.5 | -49.5 / -46.6 | rising |
+  | 0.15 / 0.2 | -40.5 / -40.5 | -48.0 / -48.3 | -43.3 / -43.1 | **step** at 0.15, then flat to 0.2 |
+  | 0.3 / 0.4 | -37.7 / -35.7 | -41.8 / -38.9 | -41.7 / -40.3 | **step**: the body comes in (+6 dB mid) |
+  | 0.5-0.7 | -34.9..-34.0 | -37.8..-36.7 | -39.7..-38.9 | flat |
+  | 0.8 / 0.9 / 1.0 | (thunder) | | -36.4 / -34.7 / -33.1 | **rising** again; thunder from 0.8 |
+
+  Up and down give the same levels within 0.3 dB (no hysteresis). Three-minute holds, 2-8 kHz per 20 s: 0.3 and
+  0.8 constant within 0.3 dB (0.8 within 1.3 dB, thunder); 0.03 wanders by up to 10 dB (-61 .. -51, loudest at
+  ~2 min), the build-up the user heard at drizzle (MoodyWeather FINDINGS §12): only the drizzle level moves on its
+  own, and the picture cannot follow that (it is not in the intensity). Thunder (low band +20 dB, a 16 dB drift inside a
+  20 s take) joins from 0.8 on: an engine event, not the rain layers.
+- **The picture (1.2.0, from the patch formulas)**: 0.02 -> 0.1 changes size x2.8, streak length x1.9, density x2.2;
+  0.1 -> 1.0 only density x2.2 over the whole decade, size +14 %, length +19 %, alpha -5 %. Between neighbouring sound
+  steps (e.g. 0.3 -> 0.6) density +21 %, size +3 %: invisible. That is the report.
+- Change (night 8 candidates, `work/`): five look levels at intensity 0.02 / 0.1 / 0.15 / 0.5 / 1.0 (`MR_HEAVY_*`
+  0.16 / 0.8 / 1.2 / 4.0 / 8.0), the look moving mid-way between two levels in log scale (`MR_STEP_SHARP` 0.7) where
+  the sound steps (0.05 -> 0.12, 0.2 -> 0.3, 0.7 -> 1.0); drizzle and downpour values unchanged; long highlight streaks
+  per level (`MR_LONG_*`).
+- **In game** (night 8 A/B, same spot, real-time OBS PQ clips 8 s per level; "trails" = mean brightness of the largest
+  frame-to-frame change over 0.4 s of a native-resolution crop, background of the moving trees ~11):
+
+  | build | 0.02 | 0.05 | 0.1 | 0.15 | 0.3 | 0.5 | 0.8 | 1.0 |
+  |---|---|---|---|---|---|---|---|---|
+  | 1.2.0 release | 11.4 | 16.9 | 30.3 | 30.8 | 35.1 | 45.7 | 64.7 | 61.6 |
+  | cA (Fable R1 values, slant B) | 11.4 | 11.9 | 13.5 | 22.4 | 30.4 | 43.2 | 51.0 | 54.9 |
+  | cB (light rain thicker, slant A) | 11.8 | 12.8 | 17.0 | 23.3 | 31.3 | 40.6 | 49.8 | 54.3 |
+  | **cD (adopted)** | 11.7 | 12.6 | 16.9 | 24.7 | 31.4 | 44.0 | 47.8 | 54.5 |
+
+  The release reaches its look at 0.1 and is flat to 0.15 (where the sound steps up). A blind review of the trail and
+  look sheets (Claude subagent, columns shuffled) ranked cA > cB > cC > release: "the release is full at 0.1 and flat
+  after, the candidates ramp". cA was too thin at 0.05-0.1 (the sound rises +13 dB from 0.02 to 0.1): cD raises light
+  rain to dens 0.20 / size 0.62 / len 0.68 / alpha 0.75, moderate 0.26 / 0.74 / 0.78, strong 0.32 / 0.83 / 0.86.
+  Storm-wind clips of the four builds are not comparable: each load drew another wind (`foggy_storm_B` 1.2-5.8 m/s,
+  §1); the slant was chosen by the formula, which the debug readout matched to 0.1° in §6.
+- **Adopted** (`SceneRain.patch.json`, `## Unreleased`): `MR_HEAVY_*` 0.16 / 0.8 / 1.2 / 4.0 / 8.0, `MR_STEP_SHARP`
+  0.7, the cD values above (drizzle and downpour as 1.2.0), `MR_LONG_LIGHT` 0.3 / `MODERATE` 0.45 / `STRONG` 0.55,
+  `MR_LONG_NIGHT` 0 (as before); slant `MR_WIND_TILT` 0.5, `MR_WIND_DRIZZLE` 0.3, `MR_WIND_RAIN` 0.75 (the slant grows
+  from 0.75 at light rain to the full slant at the downpour), `MR_WIND_MAX_TAN` 0.6, `MR_GUST_AMP` 0.2,
+  `MR_GUST_PERIOD` 10, `MR_ANGLE_SPREAD` 0.15, the spread capped at tan 0.35 of the slant. Computed downpour slant at
+  1.3 / 3.3 / 5.7 / 8.8 m/s: about 6 / 14 / 22 / 27° (1.2.0: 10 / 23 / 33 / 40°); a MoodyWeather storm (~5 m/s slant
+  wind) ~20° instead of ~33°. Dev pak `2081d8a8` (main, MoodyBot `notes/night8/paks/r8_cD.pak`).
