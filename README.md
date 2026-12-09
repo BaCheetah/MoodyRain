@@ -31,7 +31,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ### 2. Parallel Rain in the Wind
 - All layers now lean in the **same** direction, with a third of the vanilla wobble. No more criss-crossing planes.
-- **Rain in the wind**: the slant follows the real wind strength (the engine leans the rain only 2–11° at normal winds) and swings with slow gusts; every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour, and the strongest slants are softly limited.
+- **Rain in the wind**: the slant follows the real wind strength (the engine leans the rain only 2–11° at normal winds) and swings with slow gusts; every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour (a storm leans about 20°), and the strongest slants are softly limited.
 - **With MoodyWeather** the slant follows the weather: storms lean the rain more, overcast and fog let it fall steeper, and the angle changes smoothly with every weather blend.
 - The vanilla sideways drift is removed, so layers no longer rotate around you.
 
@@ -50,7 +50,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - **Day and night** follow the real scene brightness, so rain at night stays subtle.
 
 ### 6. Drizzle to Downpour
-- The look follows the engine's rain intensity: **drizzle** is sparse, fine and short, **light rain** fuller, a **downpour** dense with bigger drops and longer streaks.
+- **Rain that looks like it sounds**: the look goes through five levels placed where the game's rain sound steps up: **drizzle** is sparse, fine and short, **light rain** fuller, then rain and heavy rain, up to a **downpour** dense with bigger drops, longer streaks and more of the rare long bright streaks. Every step you hear is one you see.
 - The lowest intensities the game draws are real drizzle, made for MoodyWeather's grey drizzle days.
 
 ### 7. Even Rain, Dry Interiors, Rain Shadow
@@ -89,13 +89,13 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Performance & Tested Setup
 
-MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.2.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.0 ms**, looking ahead as well as up at the sky (1.1.1 in the same scene: about 0.8 ms; the rain in the wind and the rain shadow are the difference). Reports with your GPU and resolution are welcome.
+MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.3.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.1 ms** looking ahead and **1.2 ms** looking up at the sky (1.2.0: about 1.0 ms; the five rain levels add a little, pixels without a drop now skip the lighting). Vanilla rain costs about 0.15 ms there. Reports with your GPU and resolution are welcome.
 
 **Developed and tested on**
 | | |
 |---|---|
 | GPU | NVIDIA GeForce RTX 5070 Ti |
-| Resolution | 2560 × 1440, DLSS upscaling + DLSS Frame Generation (via [KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored) |
+| Resolution | 2560 × 1440, DLSS upscaling |
 | Game | KCD2 1.5.6, Volumetric Effects on Ultra |
 
 ---
@@ -106,7 +106,6 @@ MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader an
 |---|---|---|
 | **[MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** ([source](https://github.com/BaCheetah/MoodyWeather), sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
 | **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** ([source](https://github.com/BaCheetah/MoodyClouds), sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
-| **[KCD2 - Native DLSS Frame Generation](https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942) by chronicallybored** (DLSS 4 frame generation) | FPS headroom for the heavier rain and clouds | Fly-by drops are tuned for ~100 rendered fps; generated frames do not count (too many? take the *No Fly-By Drops* version). |
 
 **Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.
 

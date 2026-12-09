@@ -49,8 +49,5 @@ NOTES
     Install manually as described above.
   - The line must come after engine\shadersbin.pak, otherwise the vanilla shader wins.
   - Do not combine with other mods that replace the rain shader or PostEffectsGame (e.g. "Better Rain").
-  - Developed and tested with "KCD2 - Native DLSS Frame Generation" by chronicallybored
-    (recommended for FPS headroom):
-    https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942
-    Fly-by drops are tuned for ~100 rendered fps; generated frames do not count
+  - Fly-by drops are tuned for ~100 rendered fps; generated frames do not count
     (too many? take the NoFlyBy version, see TWO VERSIONS).

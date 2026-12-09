@@ -50,6 +50,7 @@ RANGES = {
     'MR_CURTAIN': (0, 1), 'MR_CURTAIN_SIZE': (1, 20), 'MR_CURTAIN_SPEED': (0, 10), 'MR_VEIL': (0, 1),
     'MR_SKY_LIFT': (0, 2), 'MR_SKY_ALPHA': (0, 1), 'MR_SKY_EST': (0, 1),
     'MR_SHADOW': (0, 1), 'MR_SHADOW_LEN': (0.5, 8), 'MR_SHADOW_THICK': (0.2, 5),
+    'MR_NEAR_BOOST': (0, 1), 'MR_SPEED_LOW': (0.2, 1), 'MR_CURTAIN_LOW': (0, 1), 'MR_SKIP_EMPTY': (0, 1),
 }
 
 # hover help: what the value does and which way it pushes the look
@@ -92,6 +93,13 @@ HELP = {
     'MR_LONG_MODERATE': 'Long highlight streaks in moderate rain, as a share of MR_LONG_P.\n↑ more · ↓ fewer.',
     'MR_LONG_STRONG': 'Long highlight streaks in strong rain, as a share of MR_LONG_P (downpour = 1).\n↑ more · ↓ fewer.',
     'MR_LONG_NIGHT': 'Long highlight streaks at night, as a share of the day amount.\n0 = none at night · ↑ more at night.',
+    'MR_NEAR_BOOST': 'Near drops: the nearest rain layer gets bigger, longer drops from strong rain on.\n'
+                     '0 = off · ↑ heavier near drops in strong rain and downpours.',
+    'MR_SPEED_LOW': 'Speed tiers: share of the fall-speed range light rain uses (it grows to all of it at the '
+                    'downpour; the drop count stays).\n1 = off · ↓ light rain falls slower.',
+    'MR_CURTAIN_LOW': 'Curtain strength in light rain, as a share of MR_CURTAIN (full at the downpour).\n'
+                      '1 = same bands at every level · ↓ light rain more even, bands mark heavy rain.',
+    'MR_SKIP_EMPTY': 'Skip the lighting of pixels without a drop (same picture, less GPU work).\n1 = on · 0 = off.',
     'MR_WIND_RAIN': 'Wind: share of the extra slant in light rain; it rises to the full slant at the downpour.\n1 = full slant from light rain on · ↓ heavier rain leans more than light rain.',
     'MR_DENS_DOWNPOUR': 'Drop density in a downpour (1 = base density).\n↑ more drops · ↓ sparser.',
     'MR_SIZE_RAIN': 'Drop size in light rain.\n↑ more thick, bright drops · ↓ finer.',

@@ -20,13 +20,13 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*][b]Procedural drops[/b] - every drop has its own position, length, width and brightness. Nothing repeats, no dotted lines, and big drops never come back at the same spot.
 [*][b]Motion-blur length[/b] - fast drops leave longer streaks than slow ones.
 [*][b]Parallel rain[/b] - all layers share one slant, no more criss-crossing planes. The vanilla sideways drift is removed.
-[*][b]Rain in the wind[/b] - the slant follows the real wind and swings with slow gusts, every streak grid has its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour. With MoodyWeather the slant follows the weather: storms lean the rain more, fog lets it fall steeper.
+[*][b]Rain in the wind[/b] - the slant follows the real wind and swings with slow gusts, every streak grid has its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour, a storm about 20 degrees. With MoodyWeather the slant follows the weather: storms lean the rain more, fog lets it fall steeper.
 [*][b]World-anchored parallax[/b] - walk sideways and near drops pass you faster than far ones.
 [*][b]Depth field[/b] - walking or riding forward, drops fade in as you reach them and fade out as you pass them.
 [*][b]Independent columns[/b] - every narrow column of rain falls with its own speed.
 [*][b]Sky-lit drops[/b] - drops take their light from the sky, the same whether you look up or ahead: light streaks against trees and walls, light and subtle in front of the sky, no grey veil and no dark, dirty streaks. Fires and lamps pick out the drops around them.
 [*][b]Day & night[/b] - drops are lit like small lenses and follow the real scene brightness, so rain stays subtle at night.
-[*][b]Drizzle to downpour[/b] - sparse, fine drizzle up to a dense downpour with big drops, following the game's rain intensity (made for MoodyWeather's drizzle).
+[*][b]Rain that looks like it sounds[/b] - five levels placed where the game's rain sound steps up: sparse, fine drizzle, light rain, rain, heavy rain and a dense downpour with big drops and more bright streaks. Every step you hear is one you see (made for MoodyWeather's drizzle).
 [*][b]Even rain, dry interiors[/b] - the same rain in every view direction, and no rain bleeding around windows onto indoor walls.
 [*][b]Rain shadow[/b] - drops below roofs and in the lee of walls fade out: slanted rain no longer comes out of house walls or falls under porch roofs.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
@@ -62,11 +62,10 @@ Downloaded more than one Moody mod? Write "the Moody mods" and "the zips" instea
 [*][b]Not compatible[/b] with other mods that replace the rain shader or PostEffectsGame (e.g. Better Rain).
 [*]Works alongside regular Mods-folder mods.
 [*][b]Recommended:[/b] [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108]MoodyWeather[/url] (sister mod, Mods-folder mod) for weather changes and drizzle, and [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106]MoodyClouds[/url] (sister mod, cloud shader) for the sky above the rain.
-[*][b]Frame generation:[/b] works with [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942]KCD2 - Native DLSS Frame Generation[/url] by chronicallybored, which gives the heavier rain and clouds FPS headroom. Fly-by drops are tuned for ~100 rendered fps; generated frames do not count. With frame generation or a lower frame rate they come earlier and stronger - too many? Take the No Fly-By Drops version.
+[*][b]Fly-by drops and frame rate:[/b] fly-by drops are tuned for ~100 rendered fps; generated frames do not count. With frame generation or a lower frame rate they come earlier and stronger - too many? Take the No Fly-By Drops version.
 [/list][/color][/size]
 
 [size=4][b]Source & Credits[/b][/size]
 [size=3][color=#D4D4D8]Shader patch and build pipeline: [url=https://github.com/BaCheetah/MoodyRain]github.com/BaCheetah/MoodyRain[/url]
 Sister mods: [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108]MoodyWeather[/url], [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106]MoodyClouds[/url]
-Developed and tested with [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/3942]KCD2 - Native DLSS Frame Generation[/url] by chronicallybored - thanks for the FPS headroom.
 Built with the official KCD2 Mod Tools. Kingdom Come: Deliverance II and its shaders are by Warhorse Studios.[/color][/size]

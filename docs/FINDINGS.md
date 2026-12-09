@@ -275,3 +275,43 @@ view, same fixed camera):
   `MR_GUST_PERIOD` 10, `MR_ANGLE_SPREAD` 0.15, the spread capped at tan 0.35 of the slant. Computed downpour slant at
   1.3 / 3.3 / 5.7 / 8.8 m/s: about 6 / 14 / 22 / 27° (1.2.0: 10 / 23 / 33 / 40°); a MoodyWeather storm (~5 m/s slant
   wind) ~20° instead of ~33°. Dev pak `2081d8a8` (main, MoodyBot `notes/night8/paks/r8_cD.pak`).
+
+## 13. Night-9 look ideas: near drops, speed tiers, curtain strength per level, level readout (2026-12-09 night 9, MoodyBot `experiments/rain_audio.py sweep` ladders 0.02 / 0.05 / 0.1 / 0.15 / 0.3 / 0.5 / 0.8 / 1.0, `k_treeline` 13 h `cloudy_frequent_showers`, 8 s real-time OBS clips per level, dev paks from `work/` with `MR_FLY_P` 0; run notes MoodyBot `notes/night9/`, log `reports/night9/LOG.md`)
+- New values, all neutral in the patch (the release look is unchanged): `MR_NEAR_BOOST` 0 (near layer: size and length
+  x `1 + boost * rainLv.z * (1 - fFar)`), `MR_SPEED_LOW` 1 (fast columns gated by level, `jGate`, drop chance raised by
+  `7 / sum(jGate)` so the count holds), `MR_CURTAIN_LOW` 1 (curtain strength `lerp(low, 1, rainHeavy)`),
+  `MR_SKIP_EMPTY` 0 (§14), dev view row 6.
+- Dev view row 6 (`MR_DEBUG_VIEW` 1): level position, density, size, length. Intensity 0.02 / 0.1 / 0.5 read level
+  0.000 / 1.000 / 3.000, density 0.105 / 0.200 / 0.320, size 0.30 / 0.62 / 0.83, length 0.45 / 0.68 / 0.86: the
+  five-level curve sits on its anchors (§12).
+- Motion metric (mean frame-to-frame change of the upper centre, `rain_audio.py analyse`): candidates that are
+  inactive at a level agree with the base within about ±6 % (run-to-run spread, separate launches).
+  `MR_NEAR_BOOST` 0.3 / 0.5 against the base: x1.13 / x1.60 at 0.3, x1.36 / x2.07 at 0.5, x1.29 / x2.36 at 1.0.
+- Blind review (Fable, trail sheets = per pixel the largest frame change over 0.4 s):
+  - 0.5: a near-white wall of streaks at 1.0, wide jets at the frame edge: too much.
+  - 0.3: fills the weak 0.3 -> 0.5 step of the base ladder (base motion +7 % there), otherwise like the base.
+    Recommended for the user's eye; it changes the approved downpour (+29 % motion at 1.0).
+  - `MR_SPEED_LOW` 0.35 / 0.5: no gain on the sheets; at 0.35 the ladder no longer rises from 0.05 to 0.1 (the
+    shorter streaks of the slow columns, Fable diff review: streak length follows the column speed, mean -30 %).
+    Kept off.
+  - `MR_CURTAIN_LOW` 0.5: no visible difference in a static view. Kept off.
+- R12 (bloom terms `MR_LIT_GAIN` / `MR_LIT_BASE` 0 against the release, `k_street` 21.5 h, 0.1 / 0.5): not decided:
+  the two town runs had different skies and NPCs (separate launches, different days), and the base read denser and
+  brighter at 0.5. The terms stay.
+
+## 14. Skip the lighting of pixels without a drop (R8, `MR_SKIP_EMPTY`) (2026-12-09 night 9, MoodyBot `clouds_cost.py --cvar r_Rain --weather foggy_storm`, `t_castle_glade` 13 h, refocused launch state, `WHGame.dll` CloudRes as installed, dev paks with `MR_FLY_P` 0, base / R8 / base / R8 in four launches)
+- Code: right after the veil line, `OUT.Color.a <= 1e-4` returns before the 5 occlusion taps, the 6 bloom taps, the
+  9 sky taps and the rain shadow. Every later step only scales the alpha down (Fable diff review), so the picture is
+  the same to within 1e-4 alpha. No implicit-gradient sample after that point (dxc build clean).
+- Rain cost (r_Rain on minus off, paired medians of 6 pairs, mixed / sky view, 2 runs each):
+  - base: 1.149 / 1.195 / 1.313 / 1.225 and 1.125 / 1.138 / 1.208 / 1.264 ms (mean 1.20);
+  - R8: 1.085 / 1.052 / 1.180 / 1.189 and 1.073 / 1.058 / 1.172 / 1.186 ms (mean 1.12);
+  - saving about 0.075 ms (~6 % of the rain), above the launch-to-launch spread of the base (0.04 ms).
+  - The base is +0.3 ms over the 1.2.0 measurement of §10 (night-8 five-level build, CloudRes DLL; not the same
+    condition).
+- Picture (separate launches, so only statistics): motion metric of R8 within the neutral candidates' spread at 0.1
+  and 0.5, 8 % lower at 1.0; frame mean 0.6-0.8 code values lower at 0.5 / 1.0 (equal at 0.1). The maths says
+  identical; a same-frame proof needs both builds in one launch, which a pak swap cannot give.
+- Decision night 9: in the patch at 0 (off); recommended 1 after a look in the tuner (A/B in one scene).
+- Decision 2026-12-09 (user, after night 9): on, `MR_SKIP_EMPTY` 1 in the patch; release builds main `ce172caf`, NoFlyBy
+  `eef32fb9` (the user checks it in game).

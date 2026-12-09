@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 - **Rain That Looks Like It Sounds**: the game's rain sound steps up at fixed rain strengths (first drops, light rain, rain, the full body of heavy rain, the hiss of a downpour), but the picture reached its "heavy" look already at light rain and then hardly changed. The drops now go through five levels placed where the sound steps: light rain is lighter than before, and every audible step up is a visible one, up to the downpour, which looks as before.
 - **Gentler Rain Angles**: the rain leans less in the wind (a storm about 20° instead of 33°), the angles of the single streaks spread less in strong wind, and heavy rain leans a little more than light rain.
 - **More Highlight Streaks in Heavy Rain**: the rare long bright streaks grow with the rain level.
+- **Cheaper Rain**: pixels without a drop now skip the rain lighting and the roof / wall shelter test; the picture stays the same and a storm costs about 0.075 ms less (of about 1.2 ms).
 
 ## 1.2.0
 - **Rain in the Wind**: the rain leans with the real wind strength (the engine tilts it only 2–11° at normal winds), swings with slow gusts, every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Cost about 0.15–0.25 ms.
