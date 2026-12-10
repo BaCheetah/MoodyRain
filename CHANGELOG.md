@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Steady Rain When You Look Around**: tilting the camera up or down made the rain brighten and fade in steps, because the sky brightness the drops are lit by was estimated from too few points on screen with an older, rougher model. The estimate is now smooth and uses the same sky brightness the game's exposure follows, so the rain keeps its look while you look around.
+- **One Colour at the Horizon**: a drop falling past distant hills changed colour at their silhouette, light against the sky and dark grey against the hazy hills. Far terrain in the rain haze is now treated nearly like the sky behind it, so drops keep one colour across the horizon (thanks for the report and the screenshots on Nexus).
+
 ## 1.3.0
 - **Rain That Looks Like It Sounds**: the game's rain sound steps up at fixed rain strengths (first drops, light rain, rain, the full body of heavy rain, the hiss of a downpour), but the picture reached its "heavy" look already at light rain and then hardly changed. The drops now go through five levels placed where the sound steps: light rain is lighter than before, and every audible step up is a visible one, up to the downpour, which looks as before.
 - **Gentler Rain Angles**: the rain leans less in the wind (a storm about 20° instead of 33°), the angles of the single streaks spread less in strong wind, and heavy rain leans a little more than light rain.

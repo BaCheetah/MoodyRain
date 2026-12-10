@@ -315,3 +315,62 @@ view, same fixed camera):
 - Decision night 9: in the patch at 0 (off); recommended 1 after a look in the tuner (A/B in one scene).
 - Decision 2026-12-09 (user, after night 9): on, `MR_SKIP_EMPTY` 1 in the patch; release builds main `ce172caf`, NoFlyBy
   `eef32fb9` (the user checks it in game).
+
+## 15. Rain pumps while the camera tilts: the sky fraction stepped (2026-12-09 evening, user report on 1.3.0 NoFlyBy `eef32fb9`; code analysis, dev build not yet checked in game)
+- Report: tilting the camera up or down, the rain partly fades in and out.
+- Cause (code): the sky light of every drop is a global per-frame value from the sky fraction `skyFrac` of the
+  screen, and that came from 3×3 point depth taps with `step()`. A level horizon or treeline crosses a whole row of
+  3 taps at once, so `skyFrac` jumped by 1/3. The main brightness term still used the old luminance model
+  `skyLum = avgLum / MR_SKY_GROUND_RATIO^(1 - s)` (0.03): one row = 0.03^(-1/3) = 3.2× sky light, one tap 1.48×;
+  the sky term is ~60 % of the drop colour at low sky fractions, so all drops jumped together. Only the sky backdrop
+  had moved to the illuminance estimate (§5, `MR_SKY_EST` 1), whose step per row is 5^(1/3) = 1.7×.
+- Second, smaller candidate: the rain shadow (§5) only sees occluders on screen, so under trees or a roof the drops
+  fade when the canopy tilts into view. A limit of the screen-space test, not changed.
+- Dev build from `work/` (patch unchanged): the legacy luminance model is gone (`MR_SKY_GROUND_RATIO`, `MR_SKY_EST`,
+  `skyLum` removed; tuner entries too), drops and backdrop both use `skyEst = E / (π 5^s)`; 24 depth taps, each on its
+  own row (`y = (i + 0.5) / 24`, `x` along the golden ratio), so a level horizon flips one tap at a time: a step of
+  5^(1/24) = 7 % of the sky light. `MR_LIT_SKYLIGHT` 0.05 → 0.065 to keep the drop brightness at the treeline view of
+  §5 (`skyLumY / skyLum` = 0.78 there); in streets (ratio 0.3-0.6) the drops get darker, where the old model
+  overestimated the sky 2-3×. Debug row 1 shows the new `skyEst`, row 5 field 3 `skyEst / avgLum`.
+- Cost: 24 instead of 9 point taps, only on drop pixels (`MR_SKIP_EMPTY`); not measured.
+
+## 16. Near drops on "preferred places / threads" (F0d): the column hash is world-fixed (2026-12-10 night 10, code reading of `work/PostEffectsGame.cfx`, not yet checked in game)
+- User (night-9 tour, `MR_NEAR_BOOST` 0.3): the near drops seem to fall on preferred places, like threads.
+- `SampleRainColumns`: each of the four column grids (22 / 17 / 27 / 31 columns per tile, one tile = 1 / 2.1 m, so a
+  column is 1.5-2.7 cm wide) hashes its column index with the layer seed: `hc = RainHashU(col * ... ^ useed ^ g)`.
+  The column index comes from the world-anchored wall coordinate (`u` in the VS, repeating after `K * 64` columns),
+  the seed from the layer and sector (`IN.baseTC2.y + kmod * 0.0731 + sl * 0.37`). So every column keeps for ever:
+  its fall speed `j` (5-11, 0.625x-1.375x), the streak length factor that follows it (`pow(j / 8, 1.5)` = 0.49x-1.61x)
+  and its fall phase offset. Every drop of a column also sits at nearly the same x (`xp` 0.18-0.82 of a 2 cm column).
+- Read on screen: with a still camera a fast column draws long streaks again and again at the same screen x, a slow
+  column short ones; a column with several drops in a row reads as a string of beads falling in lockstep. Far away
+  the mip blur and the small drops hide it; `MR_NEAR_BOOST` scales size and length (`sizeK`, `lenK` x `nearK`) of
+  exactly the near drops, so the fixed per-column length contrast becomes visible: the "threads".
+- Fix candidates (not built): (a) take the length spread from the drop (`hd`) instead of the column near the camera:
+  `lenSpeed = lerp(pow(j / 8, 1.5), 1, nearW * MR_NEAR_EVEN)`, cost nil; (b) add a per-drop x jitter of a few column
+  widths near the camera (breaks the beads; the gaussian must then be evaluated for neighbour columns, cost up);
+  (c) re-roll a column's speed per fall period (`hc ^ floor(phase cycle)`) would pop at the wrap: not usable.
+  (a) is the first test: one clip A/B with `MR_NEAR_BOOST` 0.3, `k_treeline` 13 h.
+
+## 16. Drops change colour at the hill silhouette: the sky backdrop was binary (2026-12-10, Nexus report on 1.3.0 with three screenshots; code analysis, dev build not yet checked in game)
+- Report: at the horizon one and the same drop is split into two colours along the hills' silhouette, light above
+  (sky), dark grey in front of the far hills; the reporter saw it in older versions too.
+- Not a missing skybox: the drop colour never reads the pixel behind it (only global values: avgLum, the sky estimate,
+  the bloom tap, which is ~0), and a hole without geometry would have far-plane depth and count as sky (lifted).
+- Cause (code): the sky backdrop of §5 weighs by `skyW = saturate((depth / far - 0.9) × 10)`, practically binary. In
+  front of the sky the drop is lifted to `MR_SKY_LIFT × skyEst` at `MR_SKY_ALPHA`; in front of the far hills it keeps
+  its normal colour, which sits between ground and sky and reads dark against hills the rain haze makes nearly as
+  bright as the sky. Before 1.2.0 (no backdrop) the drops were dark against the sky instead, so the seam moved, it
+  did not appear.
+- Dev build `8e640722` (from `work/`, on top of §15): backdrop weight `hazeW = max(skyW, 1 - exp(-depth /
+  MR_SKY_FOG_DIST))`, new tuning value `MR_SKY_FOG_DIST` 1500 m (0 = old binary test; tuner range 0-8000). At 1500 m:
+  50 m 0.03, 200 m 0.12, 1 km 0.49, 3 km 0.86. `skyW` stays for `litW` (`MR_LIT_SKY_DIM`). Debug row 5 now: depth at
+  the crosshair (km), far plane (km), `hazeW` at the crosshair, `skyEst / avgLum`. The start value is a guess: the
+  far plane and the distance of the hills were not measured yet (read them in row 5).
+- In-game check 2026-12-10 evening (user, release NoFlyBy `cd1dd336` from the patch = §15 + §16, `MR_SKY_FOG_DIST`
+  1500): village street in heavy rain, house wall, tree and far hazy treeline / church on screen, camera panned from
+  the ground up to the sky (four shots). No drop changes colour on its way across a silhouette; the drop brightness
+  reads right. While panning, how strongly the drops show still differs by region (light against dark walls and
+  trees, faint against the bright sky, as designed by the backdrop); not distracting. The report's spot was not
+  found, so this scene stands in for it. Decision: fix done at 1500 m. Save of the scene and angle kept locally
+  (`notes/sky_tilt_2026-12-09/save/`).

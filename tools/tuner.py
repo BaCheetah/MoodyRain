@@ -42,13 +42,13 @@ RANGES = {
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 2), 'MR_LIT_SKYLIGHT': (0, 2), 'MR_SKY_GROUND_RATIO': (0.005, 0.3),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 2), 'MR_LIT_SKYLIGHT': (0, 2),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
     'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2), 'MR_WIND_DRIZZLE': (0, 1), 'MR_WIND_MAX_TAN': (0.3, 3),
     'MR_WIND_ENGINE_RWS': (5, 60),
     'MR_GUST_AMP': (0, 1), 'MR_GUST_PERIOD': (1, 20), 'MR_ANGLE_SPREAD': (0, 0.6),
     'MR_CURTAIN': (0, 1), 'MR_CURTAIN_SIZE': (1, 20), 'MR_CURTAIN_SPEED': (0, 10), 'MR_VEIL': (0, 1),
-    'MR_SKY_LIFT': (0, 2), 'MR_SKY_ALPHA': (0, 1), 'MR_SKY_EST': (0, 1),
+    'MR_SKY_LIFT': (0, 2), 'MR_SKY_ALPHA': (0, 1), 'MR_SKY_FOG_DIST': (0, 8000),
     'MR_SHADOW': (0, 1), 'MR_SHADOW_LEN': (0.5, 8), 'MR_SHADOW_THICK': (0.2, 5),
     'MR_NEAR_BOOST': (0, 1), 'MR_SPEED_LOW': (0.2, 1), 'MR_CURTAIN_LOW': (0, 1), 'MR_SKIP_EMPTY': (0, 1),
 }
@@ -165,11 +165,6 @@ HELP = {
                        'This is the look seen against the trees below when looking up, now independent of the '
                        'view direction.\n'
                        '↑ brighter, silvery drops against dark objects · ↓ subtler. Barely visible against the sky itself.',
-    'MR_SKY_GROUND_RATIO': 'Sky brightness estimate: how bright the ground/objects are relative to the sky.\n'
-                           'Set right, the second green number of the debug view stays about the same when looking '
-                           'up and straight ahead.\n'
-                           '↓ smaller: drops get brighter looking straight ahead (compared to looking up) · '
-                           '↑ larger: darker.',
     'MR_ALPHA_MASTER': 'Overall opacity, acts on everything. 0 = no rain, 1 = as tuned.\n'
                        'Good for a quick "more or less rain" comparison.',
     'MR_DEBUG_VIEW': 'Debug view: 1 = crosshair in the screen centre and two rows of numbers top left (0 = off).\n'
@@ -206,10 +201,13 @@ HELP = {
     'MR_SKY_LIFT': 'Sky backdrop: drops in front of the sky are never darker than this many times the estimated sky '
                    'brightness. 0 = off (dark, dirty streaks against the sky).\n↓ drops vanish against the sky · '
                    '↑ light streaks against the sky.',
+    'MR_SKY_FOG_DIST': 'Sky backdrop over distance (metres): far hills in the rain haze are nearly as bright as the '
+                       'sky, so the backdrop also lifts drops in front of them, weight 1 - exp(-distance / this). '
+                       '0 = only the sky itself (up to 1.3.0: drops changed colour at the hill silhouette).\n'
+                       'Debug view row 5: depth at the crosshair (km), far plane (km), weight at the crosshair.\n'
+                       '↓ nearer terrain counts as backdrop too · ↑ only the farthest hills.',
     'MR_SKY_ALPHA': 'Sky backdrop: opacity of the drops in front of the sky (share of their normal opacity).\n'
                     '↓ subtler against the sky.',
-    'MR_SKY_EST': 'Sky estimate: 0 = from the average scene brightness (MR_SKY_GROUND_RATIO), 1 = from the '
-                  "engine's average illuminance (the value the exposure follows).",
     'MR_SHADOW': 'Rain shadow: drops below or behind a roof or wall that is on screen fade out (screen-space test '
                  'along the slanted rain). 0 = off.\n↑ stronger shelter.',
     'MR_SHADOW_LEN': 'Rain shadow: how far up the rain axis the test looks, in metres.\n↑ catches higher roofs, '
