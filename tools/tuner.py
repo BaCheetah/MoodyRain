@@ -42,7 +42,8 @@ RANGES = {
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 2), 'MR_LIT_SKYLIGHT': (0, 2),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 7),
+    'MR_LIGHT_MODE': (0, 1), 'MR_ADD_SKY': (0, 3), 'MR_ADD_EPS': (0.005, 0.2), 'MR_ADD_GAIN': (0, 3), 'MR_SPLIT': (0, 2), 'MR_NEAR_EVEN': (0, 1), 'MR_ADD_UNIT': (0, 1), 'MR_ADD_ILLUM_REF': (10, 80), 'MR_ADD_HAZE': (0, 1.5), 'MR_ADD_HAZE_NIGHT': (0, 1), 'MR_ADD_AMAX': (0.05, 1), 'MR_ADD_GAIN_NIGHT': (0.5, 3), 'MR_LIT_SKYLIGHT': (0, 2),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
     'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2), 'MR_WIND_DRIZZLE': (0, 1), 'MR_WIND_MAX_TAN': (0.3, 3),
     'MR_WIND_ENGINE_RWS': (5, 60),
@@ -167,7 +168,8 @@ HELP = {
                        '↑ brighter, silvery drops against dark objects · ↓ subtler. Barely visible against the sky itself.',
     'MR_ALPHA_MASTER': 'Overall opacity, acts on everything. 0 = no rain, 1 = as tuned.\n'
                        'Good for a quick "more or less rain" comparison.',
-    'MR_DEBUG_VIEW': 'Debug view: 1 = crosshair in the screen centre and two rows of numbers top left (0 = off).\n'
+    'MR_DEBUG_VIEW': 'Debug view: 1 = crosshair in the screen centre and two rows of numbers top left (0 = off); '
+                     '7 = meter bars top left (sky share, exposure, illuminance, sky estimate, drop light, mode).\n'
                      'Row 1 (green): sky share of the screen (0–1) · estimated sky brightness ×1000 '
                      '(should stay similar looking up and straight ahead) · light at the crosshair relative to the '
                      'screen average · day (0–1).\n'
@@ -206,6 +208,31 @@ HELP = {
                        '0 = only the sky itself (up to 1.3.0: drops changed colour at the hill silhouette).\n'
                        'Debug view row 5: depth at the crosshair (km), far plane (km), weight at the crosshair.\n'
                        '↓ nearer terrain counts as backdrop too · ↑ only the farthest hills.',
+    'MR_LIGHT_MODE': 'Light model of the drops. 0 = blended over the background, sky light estimated from the '
+                     'screen (with the sky backdrop). 1 = light only: a drop only adds light, never darkens what '
+                     'is behind it, and its colour follows the exposure alone (no sky estimate): steady while '
+                     'the camera turns or tilts.',
+    'MR_ADD_SKY': 'Light only: sky light of the drops as a share of the exposure.\n↑ brighter drops everywhere.',
+    'MR_ADD_EPS': 'Light only: largest opacity a drop keeps (it darkens the background by at most this much).\n'
+                  '↓ purer "adds light" · ↑ closer to blending.',
+    'MR_ADD_GAIN': 'Light only: strength of the added light (1 = the colour of the blended model).\n↑ stronger drops.',
+    'MR_NEAR_EVEN': 'Near drops: share of the streak length spread taken from each drop instead of its column '
+                    '(0 = by column: a fast column draws long streaks at the same place again and again, '
+                    '"threads" with MR_NEAR_BOOST).\n↑ evener near rain.',
+    'MR_ADD_UNIT': 'Light only: what the drop brightness follows. 0 = the average screen luminance, 1 = the '
+                   'illuminance the game exposes for (the drops keep one screen brightness while turning).',
+    'MR_ADD_ILLUM_REF': 'Light only, MR_ADD_UNIT 1: illuminance / luminance of a typical view (43 looking at a '
+                        'treeline in rain).\n↑ darker drops · ↓ brighter.',
+    'MR_ADD_HAZE': 'Light only: strength of the drops in front of the sky and the far haze, share of their strength '
+                   'in front of walls (per pixel from its depth, MR_SKY_FOG_DIST).\n↓ subtler against the sky.',
+    'MR_ADD_HAZE_NIGHT': 'Light only: how much of the sky dimming (MR_ADD_HAZE) stays at night. 0 = none: drops in '
+                         'front of the dark night sky keep their full strength.\n↑ subtler at night.',
+    'MR_ADD_AMAX': 'Light only: cap on the opacity that sets how much light a drop adds (1 = no cap). Big near '
+                   'drops otherwise add so much light that they read as snow.\n↓ calmer big drops.',
+    'MR_ADD_GAIN_NIGHT': 'Light only: strength of the drops at night, factor on MR_ADD_GAIN (1 = as by day).\n'
+                         '↑ more visible night rain.',
+    'MR_SPLIT': 'Dev A/B: 1 = left half of the screen drawn with light model 0, right half with MR_LIGHT_MODE. '
+                'Never adopted into the release.',
     'MR_SKY_ALPHA': 'Sky backdrop: opacity of the drops in front of the sky (share of their normal opacity).\n'
                     '↓ subtler against the sky.',
     'MR_SHADOW': 'Rain shadow: drops below or behind a roof or wall that is on screen fade out (screen-space test '

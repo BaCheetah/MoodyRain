@@ -333,24 +333,27 @@ view, same fixed camera):
   §5 (`skyLumY / skyLum` = 0.78 there); in streets (ratio 0.3-0.6) the drops get darker, where the old model
   overestimated the sky 2-3×. Debug row 1 shows the new `skyEst`, row 5 field 3 `skyEst / avgLum`.
 - Cost: 24 instead of 9 point taps, only on drop pixels (`MR_SKIP_EMPTY`); not measured.
-
-## 16. Near drops on "preferred places / threads" (F0d): the column hash is world-fixed (2026-12-10 night 10, code reading of `work/PostEffectsGame.cfx`, not yet checked in game)
-- User (night-9 tour, `MR_NEAR_BOOST` 0.3): the near drops seem to fall on preferred places, like threads.
-- `SampleRainColumns`: each of the four column grids (22 / 17 / 27 / 31 columns per tile, one tile = 1 / 2.1 m, so a
-  column is 1.5-2.7 cm wide) hashes its column index with the layer seed: `hc = RainHashU(col * ... ^ useed ^ g)`.
-  The column index comes from the world-anchored wall coordinate (`u` in the VS, repeating after `K * 64` columns),
-  the seed from the layer and sector (`IN.baseTC2.y + kmod * 0.0731 + sl * 0.37`). So every column keeps for ever:
-  its fall speed `j` (5-11, 0.625x-1.375x), the streak length factor that follows it (`pow(j / 8, 1.5)` = 0.49x-1.61x)
-  and its fall phase offset. Every drop of a column also sits at nearly the same x (`xp` 0.18-0.82 of a 2 cm column).
-- Read on screen: with a still camera a fast column draws long streaks again and again at the same screen x, a slow
-  column short ones; a column with several drops in a row reads as a string of beads falling in lockstep. Far away
-  the mip blur and the small drops hide it; `MR_NEAR_BOOST` scales size and length (`sizeK`, `lenK` x `nearK`) of
-  exactly the near drops, so the fixed per-column length contrast becomes visible: the "threads".
-- Fix candidates (not built): (a) take the length spread from the drop (`hd`) instead of the column near the camera:
-  `lenSpeed = lerp(pow(j / 8, 1.5), 1, nearW * MR_NEAR_EVEN)`, cost nil; (b) add a per-drop x jitter of a few column
-  widths near the camera (breaks the beads; the gaussian must then be evaluated for neighbour columns, cost up);
-  (c) re-roll a column's speed per fall period (`hc ^ floor(phase cycle)`) would pop at the wrap: not usable.
-  (a) is the first test: one clip A/B with `MR_NEAR_BOOST` 0.3, `k_treeline` 13 h.
+- In-game 2026-12-10 late (user, release NoFlyBy `cd1dd336`, `b156250`): riding at a trot through a town street
+  (town wall left, roofline and chimneys against an overcast sky), the drops brightened and faded in the rhythm of
+  the trot, most visibly around a house roof. Two shots a bob apart: with the roofline a little higher on screen
+  (less sky) all drops are clearly brighter, also in front of the sky and the walls, so it is the global sky term,
+  not the rain shadow. Reading (code, not measured): the camera bob moves the roofline across tap rows (1/24 of the
+  screen height each), every flip changes the sky light of all drops by 7 % at once, while the adapted illuminance
+  E stays smooth; drops sit close to their background in brightness, so a few % of drop brightness is a large change
+  of contrast. 24 rows made the steps smaller, they are still steps.
+- Fix (patch, 2026-12-10 late, release NoFlyBy `5347c9f0`, not yet checked in game): offset the tap pattern per pixel by a static screen-space dither (interleaved gradient
+  noise, 0..1 row): each pixel flips at another camera height, so the screen average follows the real sky fraction
+  continuously and a drop no longer jumps as a whole.
+- Then 48 taps instead of 24 (user: go for the look): 3.4 % of the sky light per tap and pixel, a closer estimate
+  of small sky patches (gaps between roofs). The dither is not rounded (rounding to 8 levels would keep the
+  depth reads cache-friendly, 8 x 48 distinct texels). Cost not measured (24 more point taps per drop pixel; measure
+  before the release).
+- In-game 2026-12-10 late (user, NoFlyBy `15c7115d`, riding through a town street): tilting / the trot bob now
+  practically without flicker; turning (vertical edges moving sideways) still flickered. Cause (code): the x of the
+  taps followed the golden ratio, whose gaps are uneven (0.012-0.031 of the width for 48 taps) while the x dither
+  shifted by only 0.019, and x and y shared one noise value (an edge at 45 degrees would see no dither). Fix: rook
+  pattern, column `(29 i) mod 48` (one tap per row and per column, even 1/48 spacing), x dither from its own noise
+  (IGN of the swapped screen position), 0..1 column. Release NoFlyBy `eb1b359c`, not yet checked in game.
 
 ## 16. Drops change colour at the hill silhouette: the sky backdrop was binary (2026-12-10, Nexus report on 1.3.0 with three screenshots; code analysis, dev build not yet checked in game)
 - Report: at the horizon one and the same drop is split into two colours along the hills' silhouette, light above
@@ -374,3 +377,97 @@ view, same fixed camera):
   trees, faint against the bright sky, as designed by the backdrop); not distracting. The report's spot was not
   found, so this scene stands in for it. Decision: fix done at 1500 m. Save of the scene and angle kept locally
   (`notes/sky_tilt_2026-12-09/save/`).
+
+## 17. Near drops on "preferred places / threads" (F0d): the column hash is world-fixed (2026-12-10 night 10, code reading of `work/PostEffectsGame.cfx`, not yet checked in game)
+- User (night-9 tour, `MR_NEAR_BOOST` 0.3): the near drops seem to fall on preferred places, like threads.
+- `SampleRainColumns`: each of the four column grids (22 / 17 / 27 / 31 columns per tile, one tile = 1 / 2.1 m, so a
+  column is 1.5-2.7 cm wide) hashes its column index with the layer seed: `hc = RainHashU(col * ... ^ useed ^ g)`.
+  The column index comes from the world-anchored wall coordinate (`u` in the VS, repeating after `K * 64` columns),
+  the seed from the layer and sector (`IN.baseTC2.y + kmod * 0.0731 + sl * 0.37`). So every column keeps for ever:
+  its fall speed `j` (5-11, 0.625x-1.375x), the streak length factor that follows it (`pow(j / 8, 1.5)` = 0.49x-1.61x)
+  and its fall phase offset. Every drop of a column also sits at nearly the same x (`xp` 0.18-0.82 of a 2 cm column).
+- Read on screen: with a still camera a fast column draws long streaks again and again at the same screen x, a slow
+  column short ones; a column with several drops in a row reads as a string of beads falling in lockstep. Far away
+  the mip blur and the small drops hide it; `MR_NEAR_BOOST` scales size and length (`sizeK`, `lenK` x `nearK`) of
+  exactly the near drops, so the fixed per-column length contrast becomes visible: the "threads".
+- Fix candidates (not built): (a) take the length spread from the drop (`hd`) instead of the column near the camera:
+  `lenSpeed = lerp(pow(j / 8, 1.5), 1, nearW * MR_NEAR_EVEN)`, cost nil; (b) add a per-drop x jitter of a few column
+  widths near the camera (breaks the beads; the gaussian must then be evaluated for neighbour columns, cost up);
+  (c) re-roll a column's speed per fall period (`hc ^ floor(phase cycle)`) would pop at the wrap: not usable.
+  (a) is the first test: one clip A/B with `MR_NEAR_BOOST` 0.3, `k_treeline` 13 h.
+
+## 18. Light only: drops that only add light, no sky estimate (2026-12-11 night 11, MoodyBot `reports/night11/`, `experiments/rain_steady.py`; code in `work/` only, not in the patch)
+- Order (user): in towns the drops should keep one look while the camera turns and tilts; "why do we need the sky
+  estimate at all, shouldn't the exposure be enough?" Answer: the estimate exists because the rain is alpha blended
+  (`a x drop + (1 - a) x background`), so a drop darker than the sky behind it pulls the sky down (§5). If a drop
+  can never darken its background, the exposure alone is enough.
+- T1 (2026-12-11 04:16): `SrcBlend = One; DestBlend = One; AlphaBlendEnable = true` in the `SceneRain` pass has no
+  effect (the meter bars stay opaque against the sky): the engine's C++ state wins over the `.cfx` pass states.
+- T2 (04:21): `Texture2D rnSceneTex : register(t6) = $SceneTarget;` in the rain pass makes the whole pass disappear
+  (no drops, no dev view): the engine binds only its own slots and skips a draw whose shader asks for more. The rain
+  pass cannot read the scene behind a drop.
+- Additive without the blend state ("pseudo-additive", `MR_LIGHT_MODE` 1): output alpha `min(a, MR_ADD_EPS)` (0.02)
+  and colour × `a / alpha`, so the engine's blend gives `background x (1 - alpha) + a x drop`: the drop adds its light
+  and darkens the background by at most 2 %. No sky estimate, no 48 depth taps, no backdrop.
+- Exposure (mod tools `imageLib.cfi`, `ComputeExposure`): `1 / (1.2 x 2^EV100)` with EV100 = log2(illuminance x c)
+  minus a mild key compensation (`(clamp(log10(E c + 1), 0.1, 5.2) - 3) x 0.5 x hdrEyeAdaptation.z`), clamped: the
+  exposure is about 1 / adapted **illuminance** (`rnHDRToneMapTex.y`), not 1 / luminance (`.x`, `avgLum`). The meter
+  reads illuminance / luminance 29-66 depending on the view (street 29-41, treeline 43-66). A drop colour in avgLum
+  units therefore still changes on screen with the view; `MR_ADD_UNIT` 1 uses `illum / MR_ADD_ILLUM_REF` (40), which
+  keeps a drop at one screen brightness up to the key compensation.
+- Meter (dev view 7, bar lengths): street 13 h sky share 0.11-0.17, `skyEst / avgLum` 7.4-12.9, treeline 0.31,
+  8.4-20. In the OBS clip one meter unit is 3 px (`CV_ScreenSize` is not the 2560x1440 output: the unit
+  `floor(CV_ScreenSize.y / 540)` came out 3, not 2), so dev-view layouts in pixels use `HPosition` directly.
+- Rain contrast (temporal std / mean of 1.5 s still clips on the rigid pixels of a no-rain pass, frames with
+  lightning dropped, median of 12 town views, dark / mid / bright third, relative to today): light only in avgLum
+  units, gain 1: 0.92 / 1.30 / 1.38; illuminance units gain 0.5: 0.59 / 0.99 / 0.83; 0.35: 0.37 / 0.61 / 0.48.
+  Noise: the same build differs up to 40 % per view between runs, and gain 0.7 measured below 0.5; hence the
+  checkerboard A/B (`MR_SPLIT 2`, 64 px tiles, today and candidate in the same frames).
+- New dial `MR_ADD_HAZE`: the added light in front of the sky / far haze × this share, weighted per pixel by its own
+  depth (the backdrop's `hazeW` with `MR_SKY_FOG_DIST`): a per-pixel property, no screen estimate, so it does not
+  depend on where the camera looks.
+- **Screen brightness of a drop while the camera moves** (meter clips of build e1us, the meter in the half drawn with
+  today's model; real 20 s yaw turns and 16 s pitch sweeps -20..+60 deg; drop colour x exposure, exposure taken as
+  1 / illuminance; spread p95 / p5 of the readable frames): today street 13 h yaw 1.52x, pitch 2.15x; street 18.3 h
+  yaw 3.70x, pitch 2.25x; treeline yaw 1.15x, pitch 1.83x. Light only in avgLum units would be worse (2.00x / 2.47x /
+  4.11x / 2.47x / 1.41x / 4.23x); in illuminance units (`MR_ADD_UNIT` 1) 1.00x by construction, up to the key
+  compensation of `ComputeExposure`. This is the user's "drops change while turning in town", measured. Two clocks:
+  in the street-18 turn the sky share rises at once while the adapted illuminance first keeps falling and then
+  climbs over ~1 s (MoodyBot `notes/night11/steady/meter_street18_yaw.png`); light only reads the same adapted value
+  the exposure uses, so it has one clock.
+- Look level (median of 12 town views vs today, dark / mid / bright third): avgLum unit gain 1 0.92 / 1.30 / 1.38;
+  illuminance unit gain 0.5 0.59 / 0.99 / 0.83, 0.35 0.37 / 0.61 / 0.48; gain 0.85 haze 0.6 (e1h_a) 0.93 / 1.13 /
+  0.90; 0.85 / 0.8 0.96 / 1.17 / 1.04; 1.0 / 0.5 0.64 / 0.88 / 0.67. The absolute level carries about ±30 % noise
+  between runs (rain strength, wind); the balance inside a run (bright / dark) is robust: today 0.21, no haze dial
+  0.29-0.31 (sky too strong), haze 0.5-0.8 0.20-0.22 = today's balance.
+- Checkerboard A/B (`MR_SPLIT 2`, 64 px tiles of `HPosition`): no tile signature at all in the clips (neither the
+  rain contrast nor the darkening only today's model can cause), cause open; the half split (`MR_SPLIT 1`) did show.
+- Blind reviews (Fable, 9 pairs each: 5 tour rain views, 4 town views, sides random): e1h_a (haze 0.6) 5 : 4 for
+  the candidate (Carbon on 4 of the pairs 2 : 2, its "dark streaks on the candidate" not found in a 1:1 crop); e1h_d
+  (haze 0.4) 4 : 2. Every defect the reviewers named in round 2 was today's model: dark streaks against the bright
+  sky and too-white blobs. Candidate weakness: at dusk / night the haze dimming also hid the drops against the dark
+  sky -> `MR_ADD_HAZE_NIGHT` (0: the dimming scales with dayW).
+- Trot (gate 4, night 11 r7: `k_ride` mounted, w only, 18 h `foggy_storm` rain 0.6, 15 s OBS clips; rain energy per
+  frame = mean positive residual of the frame minus a 15 px box blur in the sky band, detrended): today (`eb1b359c`,
+  with the §15 dither) cv 0.040, light only (e1h_a) 0.038; neither has a peak at the trot rhythm (largest 0.8-4 Hz
+  line 5 % of the power in both). No new flicker.
+- Blind round 3 (Fable, fresh, same 9 views): e1h_e (gain 0.85, `MR_ADD_HAZE` 0.4, `MR_ADD_HAZE_NIGHT` 0) preferred
+  5 : 0 (one high), 4 without preference (pairs from two runs differ in cloud cover / rain amount); every defect named
+  is today's (dark streaks on the bright sky, oversized white streaks). Look level vs today: town 0.98 / 1.17 /
+  0.93, tour views 1.05 / 0.94 / 0.96.
+- In Kutna Hora itself (night 11 r9, city cams `k_city_lane` / `k_city_market` / `k_city_square` from an OBS street
+  probe; meter clips, p95 / p5 of today's on-screen drop brightness): lane by the church 13 h yaw 1.76x, pitch 1.57x;
+  market with arcades 13 h 1.29x / 1.48x; square with gabled houses 18.3 h rain 0.6 3.67x / 1.21x. Light only in
+  illuminance units: 1.00x by construction.
+- Kutna Hora stills (Fable blind, 8 pairs): e1h_e preferred 4 : 2 (2 none); today's defects dark streaks on the sky
+  and white blobs on roof silhouettes; e1h_e once drew thick, too-white streaks on a grey wall and flecks at a roof
+  edge (big near drops, 13 h rain 1.0): additive light from large near drops can read as snow. Open tuning point.
+- Near-drop cap `MR_ADD_AMAX` (the alpha that sets a drop's added light, capped): e1h_f (e1h_e + 0.35) vs today,
+  Kutna Hora 0.99 / 0.79 / 1.09, tour views 1.01 / 0.87 / 1.25; blind round 5 (Fable, 5 town + 4 tour pairs) 6 : 2 for
+  e1h_f (two high, three med; today's two low), every named defect today's (dark streaks on the sky, snow-like
+  flecks at roof edges). The candidate's snow flaw is gone. Left: at night it is a bit weaker than today (today's
+  backdrop lifts drops against the night sky too); a night gain would be the dial. Candidate for the user: e1h_f
+  (`74b3c492`, NoFlyBy dev pak in `notes/night11/paks/e1h_f/`), code in `work/` only.
+- Night gain `MR_ADD_GAIN_NIGHT` (gain x lerp(night, 1, dayW)): e1h_g = e1h_f + 1.6 built (`d23bf46e`); night stills
+  (village street, Kutna Hora at 21.5 h) were spoiled by attacks on the hidden player in town; the usable pairs show
+  no clear difference at sheet scale. Open: judge night rain by eye in play.

@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- **Steady Rain When You Look Around**: tilting the camera up or down made the rain brighten and fade in steps, because the sky brightness the drops are lit by was estimated from too few points on screen with an older, rougher model. The estimate is now smooth and uses the same sky brightness the game's exposure follows, so the rain keeps its look while you look around.
+- **Steady Rain When You Look Around**: tilting the camera up or down made the rain brighten and fade in steps, because the sky brightness the drops are lit by was estimated from too few points on screen with an older, rougher model. The estimate is now smooth and uses the same sky brightness the game's exposure follows, so the rain keeps its look while you look around, also with the bobbing camera of a trotting horse.
 - **One Colour at the Horizon**: a drop falling past distant hills changed colour at their silhouette, light against the sky and dark grey against the hazy hills. Far terrain in the rain haze is now treated nearly like the sky behind it, so drops keep one colour across the horizon (thanks for the report and the screenshots on Nexus).
 
 ## 1.3.0
