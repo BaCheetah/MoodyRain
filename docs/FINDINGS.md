@@ -471,3 +471,102 @@ view, same fixed camera):
 - Night gain `MR_ADD_GAIN_NIGHT` (gain x lerp(night, 1, dayW)): e1h_g = e1h_f + 1.6 built (`d23bf46e`); night stills
   (village street, Kutna Hora at 21.5 h) were spoiled by attacks on the hidden player in town; the usable pairs show
   no clear difference at sheet scale. Open: judge night rain by eye in play.
+
+## 19. Bright drops below roof and crown edges: the bloom term (2026-12-11 night 12, MoodyBot `reports/night12/`, `experiments/rain_steady.py --set edge`; code in `work/` only)
+- User (play test of e1h_f, 16:45): at roof edges and tree-crown edges, standing still, drops get brighter / darker
+  with the vertical angle; in town the "bright" drops fall ~50 cm below the edge, then darken into the rest.
+- Cause: light only still lit the drops with the bloom texture (`relN = bloomL / bloomAvg`, bloom at the drop over
+  the mean of 5 fixed screen taps; `litCol = unitL x (tint x relN x (MR_LIT_BASE + MR_LIT_GAIN x litW) + amb)`). The
+  bloom of the bright sky spreads a few dozen pixels below every edge, and its screen mean follows the pitch.
+  Dev view 8 (false colour per drop, red = relN / 4) shows redder drops next to the roof edge and the bright upper
+  wall than low in the street.
+- New dials: `MR_ADD_BLOOM` (weight of the bloom term in light only; 1 = night 11, 0 = every drop lit alike) and
+  `MR_ADD_BLOOM_T` (only the bloom above T x the screen mean lights a drop: lamps, fire).
+- Measured (edge set: Kutna Hora lane, village street, treeline, 13 h rain 1.0, yaw 0 / 180, pitch -10 / 10 / 30 / 50;
+  `edge_profile`: rain contrast in 0-14 px below the sky edge over 60-120 px below, 640 px frames; median of views with
+  >= 80 edge columns): e1h_f rebuilt (fref) **2.13**, bloom 0 (b0) **0.55**, b0 + haze 1 (b0h1) 0.57. Single views
+  3.8 / 5.3 / 3.7 -> 0.6 / 0.8 / 0.3. Crop of the village street at pitch +10: bright dense drops in front of the
+  dark thatch just below the sky edge with fref, even drops with b0. The band is the bloom term.
+- On-screen drop light (95th percentile over time minus the median per pixel, 90th percentile over non-sky pixels,
+  nits) still differs 2-4x over the pitch ladder with b0 (fref 2-5x): the drop colour no longer depends on the
+  screen, the rest is geometry (looking down shows more near drops against the ground). The wall-contrast metric
+  (`dark` third) is confounded by the pitch (another third of the picture at every step).
+- Lamp-only bloom `MR_ADD_BLOOM_T` 4 (bt4): median 0.66, but looking down the band is back (lane 2.9 / 2.1 / 2.8,
+  street 1.4 / 1.9 at pitch -10): with little sky on screen the screen mean drops and the sky's bloom below an edge
+  passes 4x the mean. A threshold on the screen mean cannot tell sky spill from a lamp; bloom 0 (b0) is the
+  candidate, the lamp light needs its own test at night (R12).
+- Dev view 9 (grey level per drop = log2(bloom / adapted illuminance), -16..+4): by day every drop reads white (above
+  +4: the bloom texture and `rnHDRToneMapTex.y` are on different scales), at night dark grey; the scale needs a
+  wider range before it can tell sky spill from a lamp. Not pursued (night 12).
+- Night (tour night street, Kutna Hora lane / square 21.5 h rain 0.8), fref vs b0: rain contrast alike (street
+  0.040 / 0.038, square 0.040 / 0.041 / 0.055 / 0.062 dark third; one fref lane view 1.4 = a passing light), the
+  stills alike at sheet scale; no lantern or torch next to the drops in these views, so the lamp light of the bloom
+  term (R12) stays unjudged. Candidate: b0 = e1h_f + `MR_ADD_BLOOM` 0 (`83aff309`, `notes/night12/paks/b0/`).
+
+## 20. Fly-by as a slant of the falling drops (motion slant, `MR_MOVE_TILT`) (2026-12-11 night 12, MoodyBot `experiments/flyby_cam.py` / `flyby_speed.py`, `reports/night12/sbs_flycam_*.mp4`; code in `work/` only)
+- User (16:45): the fly-by drops draw over the falling drops, two noise layers (vertical rain, horizontal fly-bys);
+  ideal: the drops that were falling turn towards the camera; subtle at every speed, none on foot, running, trotting.
+- New: `MR_MOVE_TILT` / `MR_MOVE_START` / `MR_MOVE_FULL` (7 / 16): the VS shears the rain cylinder towards the
+  camera's direction of travel by tilt x smoothstep(start, full, spd) per metre of height (spd = displacement per
+  frame x 100, as the fly-by); the PS rain-shadow reconstruction gets the same shear. Drops ahead of the camera lean
+  along the view axis (little change in the centre), drops to the sides lean towards the centre top: the rain comes
+  at the camera, no second layer.
+- Gate: measured ~80 rendered fps in the dolly runs (spd = 1.25 x true m/s): walk 1.5 / trot 3.5 / run 5 m/s give
+  spd 1.9 / 4.4 / 6.3 < 7 = no slant; gallop 7 m/s 8.8 (smoothstep 0.10), boosted 11.5 m/s 14.4 (0.92). At 60 fps
+  a trot is spd 5.8 (none) and a gallop 11.7 (0.53). (Corrected 2026-12-12: the first version had 0.03 / 0.84 / 0.38.)
+- **Probably too timid** (computed 2026-12-12; the user has not ridden with hm3 yet): with tilt 0.3 that is a slant of 1.8 deg at a 7 m/s
+  gallop (80 fps) and 15 deg boosted; with the in-game values of CLAUDE.md section 3 (gallop 6.6, boosted 11.5) it is
+  0 and 8.5 deg, so a normal gallop shows nothing. Next: start 5, full 10, tilt 0.5 (about 7 deg at 6.6, 27 deg boosted).
+- Free camera flight 2 m over the meadow, pitch 12, rain 1.0 (`flyby_cam.py`, sky behind the drops), streak picture
+  (max - median of 10 frames): NoFlyBy = falling streaks with the wind slant; today's fly-by layer adds long thin
+  radial lines over them (the two layers); tilt 0.3 / 0.5 at 11.5 m/s: the side streaks lean more, no extra lines.
+  Builds: fly `bfe605bc`, mt3 `b65f0e70`, mt5 `1673a0d9`, mt5f `6c909176` (0.5 + fly-by P 0.03, not compared yet).
+  Judging needs the eye on the clips (2x2: NoFlyBy | fly-by / tilt 0.3 | tilt 0.5 at 7 / 11.5 / 14 m/s).
+- Not usable: the dolly ride from `kutna_ride` (into trees within 4 s at 11.5 m/s), a structure-tensor streak angle
+  (reads branches and cloud layering, not the rain).
+- Per-frame speed has no frame-time constant: frame-time jitter moves the slant (+-8 % at 80 fps); not seen in the
+  clips, watch for it in play.
+
+## 21. Light only without bloom in play: steady, but no rain against the sky (2026-12-12, user on hm3 `cbbf961c`)
+- User: beautiful, no flicker, the same at every angle; but the rain cannot be told from the sky, looking up shows
+  practically none, and it reads weaker overall.
+- Edge set (section 19, 19 views, medians), rain contrast dark / mid / bright third: fref 0.094 / 0.026 / 0.009, b0
+  0.105 / 0.026 / 0.007, b0h1 (`MR_ADD_HAZE` 1) 0.109 / 0.026 / 0.008. The bright third hardly moves when the light in
+  front of the sky goes up 2.5x, so it is the noise floor of the metric: it cannot judge rain against the sky.
+- Computed from the tuning values (day, hm3): a drop adds at most min(a, 0.35) x 1.3 x 0.85 x 0.4 x 1.9 x illum / 40 =
+  0.007 x illum; an overcast sky is illum / (pi 5^s) = 0.19 / 0.11 x illum at sky share 0.33 / 0.67: 4-7 % for the
+  strongest drops. 0.6 of that loss is our own `MR_ADD_HAZE` 0.4, chosen from blind stills reviews.
+- The test views read 3 nits on the dark third and 81 on the bright one (medians): one fixed drop light cannot show on
+  both. The weight in front of the sky has to come from the pixel's own depth (`hazePx`), which does not move with the
+  camera; what it can bring back is a change of strength where a drop crosses an edge. Above 1 not tried yet.
+- Test builds (2026-12-12 13:50, `notes/night12/paks/`, all without the bloom term, gain 0.85 -> 1.05, motion slant tilt
+  0.5 / start 5 / full 10): sky10 `e35c809f` (`MR_ADD_HAZE` 1.0), sky15 `860d13d3` (1.5), sky20 `5b4b7ab1` (2.0).
+  Against hm3 the drop light is 1.24x in front of walls and 3.1x / 4.6x / 6.2x in front of the day sky; at night the
+  dial has no effect (`MR_ADD_HAZE_NIGHT` 0). Installed for the user's eye: sky15. Question: is the change of
+  strength at a roof edge visible, and which step reads right against the sky. Not judged yet.
+- **User on sky15 in play (2026-12-12 evening): "exactly what I wished for"; the change of strength at edges is
+  invisible.** So a per-pixel weight in front of the sky above 1 (`MR_ADD_HAZE` 1.5) solves the conflict of this
+  section. sky10 / sky20 were not needed. The ride (motion slant) was not mentioned.
+- Wish: about 10 % more rain overall. Build sky15p `9fc9b713` (18:19, installed 18:20) = sky15 with density x1.10 at
+  all five levels (0.1155 / 0.22 / 0.286 / 0.352 / 0.55) and `MR_ADD_GAIN` 1.05 -> 1.10; size, length, caps unchanged so
+  near drops do not turn into snow. Computed about +15 % added light in total (1.10 x 1.048), by night too.
+- **User on sky15p (2026-12-12, play 18:30-21:53): rain practically gone, only faint drops on the darkest surfaces.**
+  Back to sky15 at 21:57. The pak is not the cause: the pixel shader binaries the game ran (user cache, hm3 / sky15 /
+  sky15p) were unpacked and disassembled; sky15p differs from sky15 only in the density constants (log2 of 0.1155 /
+  0.352 / 0.55 ...) and the gain (1.05 -> 1.10, in front of the sky too). In the same scene it can only show more rain.
+  - What differed is the weather: that session had showers (`cloudy_frequent_showers_B` / `cloudy_frequent_showers`,
+    usually rain 0.06-0.25) from 05:47 and a storm that had only begun to blend in at 10:46 (play ended 11:19). The rain
+    intensity is not in the log, so this is the likely reason, not a proven one.
+  - 22:01 the same storm (exit save, day 77 11:58, `foggy_storm_B`) loaded with sky15: rain there at once and clearly
+    visible. Then sky15p
+    in the same storm after the same load (22:04 exit save): rain there at once too. **User decision: sky15p stays.** So the pak was not
+    what took the rain away; restart + load brought it back. All four rain shaders of the cache (scene rain and occlusion,
+    VS and PS) are equal between the two paks except for the density and gain constants above. Before the restart NPCs
+    complained about rain that was not there under a storm sky: that is the known picture of an engine rain at or below
+    0.01 (drawn as nothing, NPCs still comment; MoodyWeather FINDINGS sections 11 and 17: rain follows the cloud field
+    overhead, a storm without a cloud rebuild rains late; a load builds the clouds new and rain is there in seconds).
+    Likely, not measured: the intensity of that session is not in the log.
+- How to check what the game runs: the user cache file `cgpshaders/posteffectsgame@scenerainps` is `CPCK`, u32 10, u32
+  1, u32 packed size, u32 unpacked size, then classic LZSS (4096 ring, start 0xFEE, 3-18 byte matches); unpacked: 12
+  bytes + a DXBC container that `dxcompiler.dll` disassembles. Between dev builds the `posteffectsgame.cfxb` differs only
+  in stamps (90 bytes); the tuning values are in `moodyraintuning.cfib`.
