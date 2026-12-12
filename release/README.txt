@@ -19,12 +19,11 @@ INSTALL
   3. Start the game. The first start after installing compiles the rain shaders once (a short hitch at most).
 
 TWO VERSIONS
-  Main file:     MoodyRain-x.y.z.zip          with fly-by drops (drops streaming past the camera
-                                              when you gallop)
-  Optional file: MoodyRain-x.y.z-NoFlyBy.zip  the same mod without fly-by drops
+  Main file:     MoodyRain-x.y.z.zip          the rain leans towards you when you gallop
+  Optional file: MoodyRain-x.y.z-NoFlyBy.zip  the same mod, the rain looks the same at every speed
   Both install the same Engine\MoodyRain.pak: to switch, extract the other zip and let it overwrite
-  the pak (the pak.cfg line stays). The fly-by drops are tuned for ~100 rendered fps; with frame
-  generation or a lower frame rate they come earlier and stronger.
+  the pak (the pak.cfg line stays). The lean is tuned for ~80 rendered fps; with frame generation
+  or a lower frame rate it comes earlier and stronger.
 
 UNINSTALL
   Remove the line "engine\MoodyRain.pak" from Data\pak.cfg and delete Engine\MoodyRain.pak
@@ -49,5 +48,5 @@ NOTES
     Install manually as described above.
   - The line must come after engine\shadersbin.pak, otherwise the vanilla shader wins.
   - Do not combine with other mods that replace the rain shader or PostEffectsGame (e.g. "Better Rain").
-  - Fly-by drops are tuned for ~100 rendered fps; generated frames do not count
-    (too many? take the NoFlyBy version, see TWO VERSIONS).
+  - The lean at a gallop is tuned for ~80 rendered fps; generated frames do not count
+    (too much? take the NoFlyBy version, see TWO VERSIONS).

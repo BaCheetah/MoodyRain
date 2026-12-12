@@ -570,3 +570,11 @@ view, same fixed camera):
   1, u32 packed size, u32 unpacked size, then classic LZSS (4096 ring, start 0xFEE, 3-18 byte matches); unpacked: 12
   bytes + a DXBC container that `dxcompiler.dll` disassembles. Between dev builds the `posteffectsgame.cfxb` differs only
   in stamps (90 bytes); the tuning values are in `moodyraintuning.cfib`.
+- **Adopted into the patch (2026-12-12 22:09)**: sky15p values are the release values; `NoFlyBy` also sets `MR_MOVE_TILT`
+  0. Check: the disassembled scene rain and occlusion shaders (PS + VS) that ShaderCacheGen wrote for the main build have
+  0 differing lines against the binaries the game ran with sky15p (the compiler's own output lies in the mod tools'
+  `USER_ShaderCacheGen/shaders/cache/d3d12/cg?shaders/`, so a release build can be compared with a dev build without the
+  game). NoFlyBy has not been seen in game. Cost of the new look not measured (no 48 depth taps any more, so it should
+  not be higher).
+- **Release build 1.4.0 (2026-12-12 22:13)**: the four scene rain shaders of the main build are again DXIL-identical to
+  the user cache of the play install (sky15p `9fc9b713`).

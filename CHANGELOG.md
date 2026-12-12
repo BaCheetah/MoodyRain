@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
-- **Steady Rain When You Look Around**: tilting the camera up or down made the rain brighten and fade in steps, because the sky brightness the drops are lit by was estimated from too few points on screen with an older, rougher model. The estimate is now smooth and uses the same sky brightness the game's exposure follows, so the rain keeps its look while you look around, also with the bobbing camera of a trotting horse.
-- **One Colour at the Horizon**: a drop falling past distant hills changed colour at their silhouette, light against the sky and dark grey against the hazy hills. Far terrain in the rain haze is now treated nearly like the sky behind it, so drops keep one colour across the horizon (thanks for the report and the screenshots on Nexus).
+## 1.4.0
+- **Steady Rain When You Look Around**: tilting or turning the camera made the rain brighten and fade, and drops just below roof edges and treetops lit up. Drops now only add light to what is behind them, and their brightness follows the game's exposure alone instead of what happens to be on screen, so the rain keeps its look at every angle, also with the bobbing camera of a trotting horse.
+- **Rain You Can See Against the Sky**: drops in front of the bright day sky are lifted by their own distance weight, so you see the rain when you look up, without a visible step at roof edges. Far hills in the rain haze count nearly as sky, so drops no longer change colour at the horizon (thanks for the report and the screenshots on Nexus).
+- **Rain That Leans When You Gallop**: instead of a second layer of drops streaming past the camera, the falling drops themselves now lean towards you at a gallop, a little at normal speed and clearly at full speed. The *No Fly-By Drops* version keeps the rain the same at every speed.
+- **A Little More Rain**: about 10 % more drops at every rain level.
+- **Lamps and Fires**: they no longer brighten the drops around them; the same light also caused the bright band below roof edges.
 
 ## 1.3.0
 - **Rain That Looks Like It Sounds**: the game's rain sound steps up at fixed rain strengths (first drops, light rain, rain, the full body of heavy rain, the hiss of a downpour), but the picture reached its "heavy" look already at light rain and then hardly changed. The drops now go through five levels placed where the sound steps: light rain is lighter than before, and every audible step up is a visible one, up to the downpour, which looks as before.

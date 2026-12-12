@@ -24,14 +24,14 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*][b]World-anchored parallax[/b] - walk sideways and near drops pass you faster than far ones.
 [*][b]Depth field[/b] - walking or riding forward, drops fade in as you reach them and fade out as you pass them.
 [*][b]Independent columns[/b] - every narrow column of rain falls with its own speed.
-[*][b]Sky-lit drops[/b] - drops take their light from the sky, the same whether you look up or ahead: light streaks against trees and walls, light and subtle in front of the sky, no grey veil and no dark, dirty streaks. Fires and lamps pick out the drops around them.
+[*][b]Sky-lit drops[/b] - drops only add light and follow the game's own light measurement, so the rain looks the same whether you look up, ahead or around: light streaks against trees and walls, visible in front of the day sky, no grey veil and no dark, dirty streaks.
 [*][b]Day & night[/b] - drops are lit like small lenses and follow the real scene brightness, so rain stays subtle at night.
 [*][b]Rain that looks like it sounds[/b] - five levels placed where the game's rain sound steps up: sparse, fine drizzle, light rain, rain, heavy rain and a dense downpour with big drops and more bright streaks. Every step you hear is one you see (made for MoodyWeather's drizzle).
 [*][b]Even rain, dry interiors[/b] - the same rain in every view direction, and no rain bleeding around windows onto indoor walls.
 [*][b]Rain shadow[/b] - drops below roofs and in the lee of walls fade out: slanted rain no longer comes out of house walls or falls under porch roofs.
 [*][b]Atmospheric distance[/b] - the background softens into rain haze.
 [*][b]Rain that ebbs[/b] - when the rain stops, the drops thin out and fade with the rain sound instead of popping off.
-[*][b]Fly-by drops[/b] - galloping forward, a few drops stream past the camera as a subtle accent that builds up with your speed. Not your thing? Take the optional file [b]MoodyRain - No Fly-By Drops[/b].
+[*][b]Leaning into your ride[/b] - at a gallop the falling drops lean towards you, a little at normal speed and clearly at full speed. Not your thing? Take the optional file [b]MoodyRain - No Fly-By Drops[/b].
 [/list][/color][/size]
 
 [size=4][b]Installation[/b][/size]
@@ -41,7 +41,7 @@ MoodyRain reworks the SceneRain shader: instead of a tiled streak texture, every
 [*]Open [i]Data\pak.cfg[/i] in Notepad and add the line [b]engine\MoodyRain.pak[/b] directly below [i]engine\shadersbin.pak[/i], then save.
 [*]Start the game. The first launch compiles the rain shaders once (a short hitch at most).
 [/list]
-[b]Two versions:[/b] the main file has the fly-by drops; the optional file [b]MoodyRain - No Fly-By Drops[/b] is the same mod without them. Both install the same [i]Engine\MoodyRain.pak[/i], so you switch by extracting the other zip over it (the pak.cfg line stays).[/color][/size]
+[b]Two versions:[/b] in the main file the rain leans towards you when you gallop; in the optional file [b]MoodyRain - No Fly-By Drops[/b] it looks the same at every speed. Both install the same [i]Engine\MoodyRain.pak[/i], so you switch by extracting the other zip over it (the pak.cfg line stays).[/color][/size]
 
 [size=4][b]Installing with an AI Assistant[/b][/size]
 [size=3][color=#D4D4D8]Using an AI assistant that can work with files on your PC? Download the zip here, then give it this sentence:
@@ -62,7 +62,7 @@ Downloaded more than one Moody mod? Write "the Moody mods" and "the zips" instea
 [*][b]Not compatible[/b] with other mods that replace the rain shader or PostEffectsGame (e.g. Better Rain).
 [*]Works alongside regular Mods-folder mods.
 [*][b]Recommended:[/b] [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108]MoodyWeather[/url] (sister mod, Mods-folder mod) for weather changes and drizzle, and [url=https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106]MoodyClouds[/url] (sister mod, cloud shader) for the sky above the rain.
-[*][b]Fly-by drops and frame rate:[/b] fly-by drops are tuned for ~100 rendered fps; generated frames do not count. With frame generation or a lower frame rate they come earlier and stronger - too many? Take the No Fly-By Drops version.
+[*][b]Leaning rain and frame rate:[/b] the lean at a gallop is tuned for ~80 rendered fps; generated frames do not count. With frame generation or a lower frame rate it comes earlier and stronger - too much? Take the No Fly-By Drops version.
 [/list][/color][/size]
 
 [size=4][b]Source & Credits[/b][/size]

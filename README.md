@@ -44,8 +44,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 - Every layer gets its own random seed and a slightly different fall speed (±12 %).
 
 ### 5. Sky-Lit Drops, Day & Night
-- **Lit by the sky**: drops take their light from the sky, measured from the scene by the game's own light measurement and independent of where you look, so they also look right in town at dusk. They show as light streaks against trees and walls, and stay light and subtle in front of the sky instead of turning into dark, dirty streaks; never a flat grey veil.
-- **Bright lights**: fires, lamps and other bright sources pick out the drops around them.
+- **Lit by the sky**: drops only add light to what is behind them, and their brightness follows the game's own light measurement, not what happens to be on screen. The rain keeps its look when you turn or look up, also in town at dusk. Drops show as light streaks against trees and walls and stay visible in front of the day sky; never dark, dirty streaks or a flat grey veil.
 - **Drops act like small lenses**: the core picks up the brighter light from above and the rim stays darker, the way a backlit drop looks.
 - **Day and night** follow the real scene brightness, so rain at night stays subtle.
 
@@ -61,9 +60,9 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 ### 8. Atmospheric Distance
 - Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
 
-### 9. Rain That Ebbs & Fly-By Drops
+### 9. Rain That Ebbs & Leans
 - **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
-- **Fly-by drops**: galloping forward, a few drops stream past the camera from the point you are heading to — a subtle accent that builds up gently with your speed (just a few at a normal gallop, the full effect at top speed). Not your thing? Take the *No Fly-By Drops* version (see Installation).
+- **Leaning into your ride**: at a gallop the falling drops lean towards you, a little at normal speed and clearly at full speed; on foot and at a trot they fall as always. Not your thing? Take the *No Fly-By Drops* version (see Installation).
 
 ---
 
@@ -73,7 +72,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
 3. Start the game. The first launch compiles the rain shaders once.
 
-**Two versions**: the main file has the fly-by drops; the optional file *MoodyRain - No Fly-By Drops* (`MoodyRain-x.y.z-NoFlyBy.zip`) is the same mod without them. Both install the same `Engine\MoodyRain.pak`, so you switch by extracting the other zip over it (the `pak.cfg` line stays). The fly-by drops are tuned for ~100 rendered fps: with frame generation or a lower frame rate they come earlier and stronger.
+**Two versions**: in the main file the rain leans towards you when you gallop; in the optional file *MoodyRain - No Fly-By Drops* (`MoodyRain-x.y.z-NoFlyBy.zip`) it looks the same at every speed. Both install the same `Engine\MoodyRain.pak`, so you switch by extracting the other zip over it (the `pak.cfg` line stays). The lean is tuned for ~80 rendered fps: with frame generation or a lower frame rate it comes earlier and stronger.
 
 **With an AI assistant**: download the zip, then give your assistant this sentence (the guide, [AGENT_INSTALL.md](AGENT_INSTALL.md), covers all three Moody mods):
 
@@ -89,7 +88,7 @@ Vanilla rain is a handful of cylinders drawn around the camera, all wearing the 
 
 ## Performance & Tested Setup
 
-MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.3.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.1 ms** looking ahead and **1.2 ms** looking up at the sky (1.2.0: about 1.0 ms; the five rain levels add a little, pixels without a drop now skip the lighting). Vanilla rain costs about 0.15 ms there. Reports with your GPU and resolution are welcome.
+MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.3.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.1 ms** looking ahead and **1.2 ms** looking up at the sky (1.2.0: about 1.0 ms; the five rain levels add a little, pixels without a drop skip the lighting; 1.4.0 is not measured yet). Vanilla rain costs about 0.15 ms there. Reports with your GPU and resolution are welcome.
 
 **Developed and tested on**
 | | |

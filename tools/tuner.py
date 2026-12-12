@@ -39,11 +39,12 @@ RANGES = {
     'MR_CORE_BRIGHT': (0, 2), 'MR_RIM_BRIGHT': (0, 2), 'MR_LIT_BASE': (0, 6),
     'MR_ALPHA_MASTER': (0, 2), 'MR_DROP_STRENGTH': (0, 6), 'MR_LONG_P': (0, 0.1), 'MR_FLY_P': (0, 0.5),
     'MR_FLY_START': (0, 20), 'MR_FLY_FULL': (2, 30), 'MR_FLY_CURVE': (0.5, 4),
+    'MR_MOVE_TILT': (0, 1), 'MR_MOVE_START': (0, 20), 'MR_MOVE_FULL': (2, 30),
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 7),
-    'MR_LIGHT_MODE': (0, 1), 'MR_ADD_SKY': (0, 3), 'MR_ADD_EPS': (0.005, 0.2), 'MR_ADD_GAIN': (0, 3), 'MR_SPLIT': (0, 2), 'MR_NEAR_EVEN': (0, 1), 'MR_ADD_UNIT': (0, 1), 'MR_ADD_ILLUM_REF': (10, 80), 'MR_ADD_HAZE': (0, 1.5), 'MR_ADD_HAZE_NIGHT': (0, 1), 'MR_ADD_AMAX': (0.05, 1), 'MR_ADD_GAIN_NIGHT': (0.5, 3), 'MR_LIT_SKYLIGHT': (0, 2),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 9),
+    'MR_LIGHT_MODE': (0, 1), 'MR_ADD_SKY': (0, 3), 'MR_ADD_EPS': (0.005, 0.2), 'MR_ADD_GAIN': (0, 3), 'MR_SPLIT': (0, 2), 'MR_NEAR_EVEN': (0, 1), 'MR_ADD_UNIT': (0, 1), 'MR_ADD_ILLUM_REF': (10, 80), 'MR_ADD_HAZE': (0, 3), 'MR_ADD_BLOOM': (0, 1), 'MR_ADD_BLOOM_T': (0, 10), 'MR_ADD_HAZE_NIGHT': (0, 1), 'MR_ADD_AMAX': (0.05, 1), 'MR_ADD_GAIN_NIGHT': (0.5, 3), 'MR_LIT_SKYLIGHT': (0, 2),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
     'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2), 'MR_WIND_DRIZZLE': (0, 1), 'MR_WIND_MAX_TAN': (0.3, 3),
     'MR_WIND_ENGINE_RWS': (5, 60),
@@ -137,6 +138,11 @@ HELP = {
                    '↓ full strength already at a slower gallop.',
     'MR_FLY_CURVE': 'Count curve between start and full: 1 = even, 2 = very few just above the start,\n'
                     'many only near full speed. ↑ even fewer at gallop I.',
+    'MR_MOVE_TILT': 'Motion slant: the falling drops lean towards you when you ride fast (tangent of the slant at full\n'
+                    'speed, 0.5 = about 27°). Replaces the fly-by drops. ↑ more slant · 0 = off.',
+    'MR_MOVE_START': 'Speed at which the slant begins (camera distance per frame × 100, depends on the real fps;\n'
+                     'at ~80 fps: trot about 4.4, gallop about 8). ↑ only at higher speed.',
+    'MR_MOVE_FULL': 'Speed at which the slant is fully there.\n↓ full slant already at a slower gallop.',
     'MR_CORE_BRIGHT': 'Brightness of the drop centre (lens effect: light from above in the core).\n'
                       '↑ brighter, glossier core · 1 = flat.',
     'MR_RIM_BRIGHT': 'Brightness of the drop rim.\n↓ darker rim → more outline and depth · 1 = flat.',
@@ -224,9 +230,14 @@ HELP = {
     'MR_ADD_ILLUM_REF': 'Light only, MR_ADD_UNIT 1: illuminance / luminance of a typical view (43 looking at a '
                         'treeline in rain).\n↑ darker drops · ↓ brighter.',
     'MR_ADD_HAZE': 'Light only: strength of the drops in front of the sky and the far haze, share of their strength '
-                   'in front of walls (per pixel from its depth, MR_SKY_FOG_DIST).\n↓ subtler against the sky.',
-    'MR_ADD_HAZE_NIGHT': 'Light only: how much of the sky dimming (MR_ADD_HAZE) stays at night. 0 = none: drops in '
-                         'front of the dark night sky keep their full strength.\n↑ subtler at night.',
+                   'in front of walls (per pixel from its depth, MR_SKY_FOG_DIST).\n↓ subtler against the sky · '
+                   'above 1 stronger there (below 1 no rain shows against a bright sky).',
+    'MR_ADD_BLOOM': 'Light only: weight of the local light from the bloom texture (lamps, fire, but also the glow of '
+                    'the sky below every roof and crown edge).\n0 = every drop lit alike, no bright band at edges.',
+    'MR_ADD_BLOOM_T': 'Light only, MR_ADD_BLOOM above 0: only bloom above this multiple of the screen mean lights a '
+                      'drop. 0 = all of it.',
+    'MR_ADD_HAZE_NIGHT': 'Light only: how much of the sky weight (MR_ADD_HAZE) stays at night. 0 = none: drops in '
+                         'front of the night sky are as strong as in front of walls.',
     'MR_ADD_AMAX': 'Light only: cap on the opacity that sets how much light a drop adds (1 = no cap). Big near '
                    'drops otherwise add so much light that they read as snow.\n↓ calmer big drops.',
     'MR_ADD_GAIN_NIGHT': 'Light only: strength of the drops at night, factor on MR_ADD_GAIN (1 = as by day).\n'
