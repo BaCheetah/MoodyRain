@@ -578,3 +578,196 @@ view, same fixed camera):
   not be higher).
 - **Release build 1.4.0 (2026-12-12 22:13)**: the four scene rain shaders of the main build are again DXIL-identical to
   the user cache of the play install (sky15p `9fc9b713`).
+
+## 22. Lamp light without the edge band: warm part of the bloom (2026-12-13, offline study on the OBS PQ clips of nights 9-12 + dev build; code in `work/` only, not yet judged in play)
+- User: the light of lanterns, windows and fire on the drops is missed since `MR_ADD_BLOOM` 0 (section 19); bring the
+  bloom back filtered, without the band below roof edges.
+- **The bloom texture is in scene units** (corrects "bloom / avgLum = 0.000" and the "different scales" of section 19).
+  `HDRPostProcess.cfx` blends `lerp(scene, bloom)` before the exposure; no threshold in that blend or in the blur
+  pass. Check from the dev view 9 clips (drop = 0.2 x illuminance x level): log2(bloom / illuminance) read back about
+  -4.2 at a roof edge by day (expected from the picture -3.4) and -4.7 at lit windows at night (expected about -3):
+  within about 1-2 stops, not orders of magnitude. View 9 looked white by day because its grey is as bright as the sky.
+- So no screen mean is needed. The mean was the second cause of section 19's failure: it follows the pitch, and looking
+  down it fell so far that the sky spill passed `MR_ADD_BLOOM_T`.
+- **Filter**: bloom is a sum of sources, so the neutral part is subtracted, not compared:
+  `lamp = max(R - MR_LAMP_WARM x max(G, B), 0)`. A lamp next to the sky keeps its own light, the sky alone gives 0.
+- Measured on blurred linear frames (640 px, two Gaussians 2 / 6 px as a stand-in for the bloom; graded picture, so
+  R / G is approximate). R / G: grey day sky 0.9-1.0, pink dusk sky in rain 1.1-1.3, ochre and red walls up to 2.4,
+  torches / windows at night 4-13, deep red dawn 2.6 (fog, no rain).
+- Drop light from lamps in units of the drop's own light (gain 3, cap 32; p99.9 / p99 of the picture):
+
+  | view | warm 2.0 | warm 2.5 | warm 3.0 |
+  |---|---|---|---|
+  | night street (windows) | 4.0 / 2.0 | 3.5 / 1.6 | 3.0 / 1.2 |
+  | night lane, torch | 6.4 / 3.8 | 5.7 / 3.6 | 5.0 / 3.2 |
+  | night square, stalls | 5.0 / 4.4 | 4.9 / 4.0 | 4.7 / 3.8 |
+  | night lane, no lamp | 0.36 / 0.01 | 0.25 / 0 | 0.13 / 0 |
+  | 13 h roof edges (9 views, sky / tree included) | 0 | 0 | 0 |
+  | 13 h market, red wall | 0.08 / 0.02 | 0.03 / 0 | 0 |
+  | 18.3 h, pink sky (8 views) | <= 0.16 / 0.06 | <= 0.06 / 0 | 0 |
+  | red dawn in fog, no rain | 2.5 / 2.2 | 1.1 / 0.3 | 0 |
+
+  Chosen 2.5: a deep red sky during rain is the only case left that could light an edge; 3.0 removes it and costs
+  10-25 % of the window light.
+- A sky-edge detection for the bloom (the user's other idea) was not needed: the colour alone gives 0 at every edge
+  measured in rain, and an edge test would dim a lantern that hangs near a roof edge.
+- By day and at dusk a lamp adds next to nothing: in scene units it is weak against the daylight. Physically right;
+  if lamps should show at dusk, the gain is the dial.
+- Dials: `MR_LAMP_GAIN` 3 (0 = off), `MR_LAMP_WARM` 2.5, `MR_LAMP_CAP` 32, `MR_LAMP_GOLD` 0.35 (least green, so a deep red glow
+  reads orange). `MR_ADD_BLOOM` stays 0.
+- Builds (`notes/lamp_2026-12-13/paks/`): off `c02724c8` (gain 0; its scene rain PS has 0 differing lines against the
+  one the game ran with sky15p), lamp3 `0463e876` (one more texture sample, +280 bytes), lamp6 `f3b4efc6` (gain 6).
+  **Installed for play: lamp3** (2026-12-13 00:3x). Questions for play: lamps strong enough, colour right, edges still even, also
+  at dusk. Cost not measured (one sample, only on pixels with a drop).
+
+## 23. Cost anatomy and two cost levels (2026-12-14, MoodyBot night 13 block O; Nexus report from a GTX 1060; code in `work/` only)
+- **Report** (Nexus comments 2026-12-12 / 13, GTX 1060 6 GB, i7-7700, "same location during rainy weather"):
+  vanilla 31 fps, MoodyClouds only 29, MoodyRain only 20, both 18. In frame time: rain +17.7 ms, clouds +2.2 ms,
+  both +23.3 ms over vanilla. Versions, resolution, preset and upscaler not given. On our system (2560x1440, RTX
+  5070 Ti class) the rain costs ~1.1 ms and the clouds 2-4 ms: the ratio is reversed.
+- **Anatomy (code)**: per pixel of every rain layer 2 sector slots x 4 column grids x 3 cells; per grid ~9 integer
+  hashes (`RainHashU`, 2 multiplies each, `RainRand` +1), per cell 2 and 7 more when the cell holds a drop: ~150
+  hashes, ~450 32-bit integer multiplies per pixel and layer. Pascal (GTX 10xx) has no full-rate 32-bit IMUL (it is
+  built from ~3 XMAD instructions), Turing and later run it at full rate: a likely reason why the rain is so much
+  dearer on that card. The sector blend weight of the second slot is 0 on ~60 % of the pixels, yet its drops were
+  generated and multiplied by 0.
+- **Measured** (MoodyBot night 13 O1; K2, refocused, Trosky `t_castle_glade` 13 h, `foggy_storm` rain 1.0, paired
+  `r_Rain` 0 -> 2, two runs per view, one launch per build; ms, mean of the two runs, mixed / sky):
+
+  | build | what | mixed | sky |
+  |---|---|---|---|
+  | vanilla rain | pak off | 0.11 | 0.13 |
+  | ruler | `MR_RULER` 1: no drop generation, everything else on | 0.12 | 0.08 |
+  | base | work = 1.4.0 + lamp light (`MR_LAMP_GAIN` 3) | 1.10 | 1.17 |
+  | base again | drift check, last launch | 1.10 | 1.16 |
+  | rel | = 1.4.0 (lamp off) | 1.08 | 1.19 |
+  | slot | `MR_OPT_SLOT` 1 (exact) | 0.84 | 0.96 |
+  | hash | `MR_OPT_HASH` 1 | 0.83 | 0.97 |
+  | **l1** | slot + hash | **0.72** | **0.78** |
+  | nosh | `MR_SHADOW` 0 | 1.04 | 1.14 |
+  | occ1 | `MR_OCC_TAPS` 1 | 1.05 | 1.20 |
+  | g3 | l1 + `MR_GRIDS` 3 | 0.58 | 0.64 |
+  | g2 | l1 + `MR_GRIDS` 2 | 0.52 | 0.50 |
+  | c2 | l1 + `MR_CELLS` 2 | 0.65 | 0.70 |
+  | e45 | l1 + `MR_SEC_EDGE` 0.45 | 0.62 | 0.62 |
+  | **lite** | l1 + grids 2, cells 2, edge 0.45, no shadow, 1 occlusion tap, no lamp, no curtains | **0.35** | **0.35** |
+  | lite1 | lite + 1 grid | 0.22 | 0.27 |
+
+- So ~90 % of the rain's cost is the drop generation (base - ruler = 1.0 ms); the lighting, occlusion (5 taps cost
+  nothing measurable), rain shadow (0.06 ms) and the lamp sample (~0) are small. Level 1 (`MR_OPT_SLOT` exact,
+  `MR_OPT_HASH` same statistics) takes a third off (-0.38 ms); on Pascal the hash part should weigh more. Lite takes
+  70 % off. Launch spread: base and base again within 0.01 ms.
+- Rough transfer to the reporter's card (his +17.7 ms for our ~1.1 ms, factor ~16, a guess): level 1 ~11 ms, Lite
+  ~5.5 ms, lite1 ~4 ms, vanilla rain ~1.8 ms. Not measured on Pascal.
+- Next (night 13): `MR_OPT_NOISE` (one-multiply hash for the smooth noises, ~40 % of the hashes left after l1),
+  `MR_DROP_FAR` (far layers as a veil only) for Lite; look A/B of l1 and Lite (O2).
+- **O1b** (same conditions, 06:20-07:05): `l1n` (l1 + `MR_OPT_NOISE`) 0.70 / 0.78 (= l1: nothing on this GPU), `litn`
+  (lite + noise) 0.37 / 0.34, `litf` (litn + `MR_DROP_FAR` 10 m + `MR_VEIL` 0.03) 0.37 / 0.33, `litf6` (6 m, veil
+  0.04) 0.31 / 0.32. The far-layer cut saves nothing measurable: the cost sits in the near layers (they cover the
+  screen), or the clip w is not the layer distance. Lite floor on this GPU ~0.35 ms (ruler 0.1 + generation 0.25).
+- **Look of the cost builds (O2, 2026-12-14 07:03-08:15)**: `rain_steady.py` town set (Kutna Hora outskirts, 12
+  stops, 13 h rain 1.0 / 18.3 h rain 0.6) per build. Rain contrast (temporal std / mean of 1.5 s still clips, median
+  of 12 views, dark / mid / bright third, x base): l1n 0.97 / 1.00 / 1.14, litf 1.08 / 1.62 / 1.08, vanilla rain
+  1.03 / 1.28 / 1.05. Streak pictures (per pixel max - median of 12 frames, `MoodyBot/notes/night13/streaks.py`), 5
+  views x 4 builds, blind sheet to a Fable subagent and to agy Gemini 4 Carbon (medium): both picked vanilla as the
+  one different tile in every row (longer, softer, wider streaks, no fine far drops) and found base = l1n = litf;
+  borderline only "litf slightly sparser" (both) in one view and "l1n fainter far drops on one roof" (Carbon) /
+  "a touch dimmer" (Fable) in another, read by both as clip variation. **Level 1 = l1n** (`MR_OPT_SLOT`,
+  `MR_OPT_HASH`, `MR_OPT_NOISE`), 0.70 / 0.78 ms instead of 1.10 / 1.17. Lite in stills is close to the full look;
+  its sector seams (`MR_SEC_EDGE` 0.45) and the missing curtains need a check in motion.
+
+## 24. A rainbow in the rain (2026-12-14, MoodyBot night 13 block X; code in `work/` only)
+- The tester's hint "look at Red Dead Redemption 2": no public source explains RDR2's falling rain; the one Rockstar
+  talk (SIGGRAPH 2019, sky / clouds / fog) is summarised as a rain map next to the cloud map, rain fog under dense
+  clouds and **rainbows as a light source scaled by the droplet density** (MoodyBot `notes/night13/rdr2_rain.md`).
+  The other leads are already in MoodyRain (light-only drops, curtains, veil) or MoodyClouds (rain shafts).
+- `MR_BOW` (strength, 0 = off): every pixel of a rain layer (not only the drops) adds
+  `RainBowColour(angle from the antisolar point) x sun luminance (CV_SunColor, x sun above the horizon) x layer rain
+  density x fade`; primary bow 40.5 (violet) - 42.5 deg (red), secondary 50 - 53.5 deg reversed (`MR_BOW_SECOND`),
+  a glow inside the primary (`MR_BOW_INNER`); occluded like the drops (centre occlusion tap); dev view 10 draws it at
+  a fixed strength. View direction from the cylinder coordinates (`sceneRainMtx x baseTC`).
+- In game (X1, Kutna Hora `k_treeline` spot, `cloudy_frequent_showers` rain 0.6 at 17.5 and 18.5 h, four headings):
+  facing away from the sun both bows appear where they belong (the geometry of dev view 10 matches); facing the sun
+  nothing. `MR_BOW` 1 subtle, 4 strong. Flaws: the bow runs down over the grass right in front of the player (the
+  nearest layers), the inner glow lays a grey veil on the ground at 4, the secondary is nearly as strong as the
+  primary. Pass 2 (`bow2n` / `bow3n`): secondary 0.3, inner glow 0.03, faded in over the nearest 12 / 20 m
+  (`MR_BOW_NEAR`). Only sunlit showers show it: in storm and overcast rain the sun colour is ~0.
+
+## 25. Lamp light in game: the warm test is too strict (2026-12-14, MoodyBot night 13 block L)
+- L1 (no lamp / lamp3 / lamp6, `rain_steady.py` night + city sets): the lights in the night views are mostly torches
+  carried by walking NPCs, so launches are not comparable by eye. Drop energy (max - median luminance, nits) next to
+  a static lit window in `k_street_night_rain`: lamp3 0.0080, lamp6 0.0086, i.e. no lamp light on the drops there.
+- Dev view 11 (new: every drop drawn opaque, red by its lamp share, grey without) at `MR_LAMP_WARM` 2.5 (shipped
+  candidate) and 1.5, share of moving (drop) pixels that come out red-dominant (R > 3 G) in 1.5 s PQ clips:
+
+  | view | warm 2.5 | warm 1.5 |
+  |---|---|---|
+  | street with lit windows | 0.19 | 0.31 |
+  | lane with a torch | 0.56 | 0.90 |
+  | town square, stalls | 0.07 | 0.93 |
+  | square, other way (lanterns) | 0.00 | 0.81 |
+
+  (Torch flames themselves count where they move.) At 2.5 the lamp term almost never acts in game: lantern and window
+  light in the game's bloom is not red enough (the 2.5 came from graded OBS frames, section 22). At 1.5 the drops near
+  lanterns and in the lit square pick it up.
+- Candidate for the winner: `MR_LAMP_WARM` 1.5 with gain 3 (`win` = level 1 + warm 1.5). Before it can stay: the
+  roof-edge band by day (section 19) must not come back (W1: edge set win vs base).
+- Rainbow pass 2 (X2, 13:15-13:29): `bow2n` / `bow3n` (secondary 0.3, inner glow 0.03, near fade 12 / 20 m) are calmer
+  and the ground veil is gone, but they show the real fault: besides the big arc in the sky there are short bright arcs
+  low beside the trees, lower than the sky arc. The direction came from the raw cylinder coordinates, while the
+  vertex shader shears the cylinder by the wind slant (and motion slant, wobble): for the near layers (radius of a few
+  metres, height of several) that is metres, many degrees of bow. Fix: the direction from the drop's world position as
+  the VS builds it (the same terms as the rain shadow); `bow2s`, X3.
+- X3 (14:20-14:26, `bow2s`: direction from the sheared world position): nearly unchanged. The short bright arcs low
+  beside the trees stay, and they also show facing 90 deg away from the antisolar point, where a 42 deg bow cannot be
+  in view: they are wrong geometry from the nearer layers (the big arc high in the sky at 18.5 h is plausible). Cause
+  not found (the cylinder may not be centred on the camera, or its coordinates are not plain metres for the inner
+  layers). X4: the bow on far layers only (`MR_BOW_NEAR` 60 m, `bow2f`). Further idea: the view direction from the
+  pixel's screen position (inverse view-projection) instead of the cylinder coordinates.
+- **W1 (13:53-14:20), winner `win` = level 1 + `MR_LAMP_WARM` 1.5, at roof and crown edges by day** (`rain_steady.py
+  --set edge`, 13 h rain 1.0, pitch ladder; `--edge` band profile): median `band_ratio` (rain contrast in the first 14
+  px below a sky edge / 60-120 px) win 0.53 over 15 views, base (warm 2.5) 0.52 over 16; the section-19 band was 2.13.
+  So the lower warm threshold does not bring the edge band back by day. `win` (`0f3490d1`) is the rain winner of the
+  night.
+- Cost of `win` (W2, with clouds sc7, 2 runs): storm mixed +0.79 / +0.71, sky +0.78 / +0.75 ms (base 1.10 / 1.17):
+  level 1 holds with the lamp at warm 1.5.
+- X4 (15:10-15:17, `bow2f`: far layers only, `MR_BOW_NEAR` 60 m): the big arc high in the sky disappears, the arcs low
+  beside the trees stay (fainter). So the low pair is the far layers' bow: with the sun 25-35 deg high the primary
+  (42 deg) and secondary (51 deg) stand low and meet the horizon to the side of the antisolar point, where their legs
+  come down in front of the near trees and grass as two parallel coloured strips (as real rainbow legs do in front of
+  near ground). The big sky arc came from the near layers and is the wrong one; the earlier reading was reversed.
+  Not in the winner (an experiment for the user's eye): `bow2f` `3ec1797a` to try. Open: why the near layers put the
+  bow elsewhere (their cylinder coordinates); the screen-position direction would settle it.
+- **X5 (15:28-15:34, `bow2v`: view direction from the pixel's screen position through `CV_InvViewProj`)**: every layer
+  now draws the same bow: a full double rainbow (primary and the fainter reversed secondary) across the sky with its
+  legs down to the ground, facing away from the sun in sunlit showers. The cylinder coordinates were the fault (inner
+  layers). At `MR_BOW` 3 it is very saturated; `bow15v` (`d55a0c1c`, on top of the night winner, strength 1.5) is the
+  pak to try in play (`MoodyBot/notes/night13/winner/try_rainbow/`). Cost not measured (it runs on every layer pixel
+  only while the sun shines and the bow is in view).
+
+## 26. Lamp light stronger: gain 5, then 10 (2026-12-19, user in the in-game tour; code in `work/` only)
+- User, after the night rain stops (Kutna Hora square, lanterns, `win` = gain 3 at warm 1.5): the light of lamps on the
+  rain may be a bit stronger. In town the user has to carry a torch because of the guards, on thieving tours it is
+  fully dark: both cases count.
+- Build `d1596e12` = `win` with `MR_LAMP_GAIN` 5 (lamp part x1.67, cap 32 unchanged; the code differs from `win` only
+  inside the rainbow branch, which is off). Installed for play 16:14-16:59.
+- A series of stills at the lanterns was useless (passers-by with torches and the player's torch moved through the
+  picture). Compared on a save of the user at a quiet spot instead (wall torch, window, candle; 02:20, `foggy_storm`,
+  rain 0.8, OBS PQ clips, with and without the player's torch). Paks and build scripts: `notes/lamp_2026-12-19/`.
+- **Gain 5 is not visibly different from 3**: two launches with gain 3 differ as much as 3 and 5 (mostly 10-25 %).
+- Sweep build (gain 0 / 3 / 5 / 10 / 20, 1.5 s each, in one clip; drop energy of one-frame events, order of the steps
+  fitted, both clips agree on the phase), window + candle region:
+
+  | | 0 | 3 | 5 | 10 | 20 |
+  |---|---|---|---|---|---|
+  | no torch | 5.1 | 6.3 | 7.4 | 7.4 | 8.8 |
+  | player's torch | 8.5 | 13.0 | 13.2 | 19.0 | 23.0 |
+
+  The dark side away from the lamps stays at 1.2-1.4 for every gain without a torch. Each step is one short window, so
+  single values are good to about 10-20 %.
+- **The look is not decided.** The first comparison sheet (maximum of 24 frames, 6 nits shown as white) was made to find
+  the drops and is far overexposed; more lit drops at gain 10 show there. In single frames at normal exposure (OBS SDR
+  tone map, `MoodyBot/notes/lamp19/lampen_echt.png`) the rain is hardly visible at this spot with 3 or 10, and the two
+  cannot be told apart. Only play in HDR and motion can judge it.
+- **Gain 10 installed for play** (`fcb64bb3`, 2026-12-19 16:59), on the measured steps above, not on a look verdict. Stills in a lane at 13 h and 20:48 and against a red sky at 20:36: no bright band at roof edges or
+  crowns seen. The sweep clips by day were too noisy to measure it.

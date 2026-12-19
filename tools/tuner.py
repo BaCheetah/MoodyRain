@@ -43,8 +43,8 @@ RANGES = {
     'MR_LIT_THRESHOLD': (0, 5), 'MR_LIT_RANGE': (0.5, 10), 'MR_LIT_GAIN': (0, 8),
     'MR_LIT_SKY_DIM': (0, 1), 'MR_LIT_AMB_NIGHT': (0, 3), 'MR_LIT_AMB_DAY': (0, 3),
     'MR_LIT_ALPHA_NIGHT': (0, 1), 'MR_LIT_ALPHA_DAY': (0, 1), 'MR_LIT_ALPHA_MAX': (0, 1),
-    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 9),
-    'MR_LIGHT_MODE': (0, 1), 'MR_ADD_SKY': (0, 3), 'MR_ADD_EPS': (0.005, 0.2), 'MR_ADD_GAIN': (0, 3), 'MR_SPLIT': (0, 2), 'MR_NEAR_EVEN': (0, 1), 'MR_ADD_UNIT': (0, 1), 'MR_ADD_ILLUM_REF': (10, 80), 'MR_ADD_HAZE': (0, 3), 'MR_ADD_BLOOM': (0, 1), 'MR_ADD_BLOOM_T': (0, 10), 'MR_ADD_HAZE_NIGHT': (0, 1), 'MR_ADD_AMAX': (0.05, 1), 'MR_ADD_GAIN_NIGHT': (0.5, 3), 'MR_LIT_SKYLIGHT': (0, 2),
+    'MR_BRIGHT_MASTER': (0, 3), 'MR_DEBUG_VIEW': (0, 11),
+    'MR_LIGHT_MODE': (0, 1), 'MR_ADD_SKY': (0, 3), 'MR_ADD_EPS': (0.005, 0.2), 'MR_ADD_GAIN': (0, 3), 'MR_SPLIT': (0, 2), 'MR_NEAR_EVEN': (0, 1), 'MR_ADD_UNIT': (0, 1), 'MR_ADD_ILLUM_REF': (10, 80), 'MR_ADD_HAZE': (0, 3), 'MR_ADD_BLOOM': (0, 1), 'MR_ADD_BLOOM_T': (0, 10), 'MR_LAMP_GAIN': (0, 12), 'MR_OPT_SLOT': (0, 1), 'MR_OPT_HASH': (0, 1), 'MR_OPT_NOISE': (0, 1), 'MR_SEC_EDGE': (0.3, 0.49), 'MR_GRIDS': (1, 4), 'MR_CELLS': (2, 3), 'MR_OCC_TAPS': (1, 5), 'MR_RULER': (0, 1), 'MR_DROP_FAR': (3, 1000000), 'MR_BOW': (0, 8), 'MR_BOW_SECOND': (0, 1), 'MR_BOW_INNER': (0, 0.3), 'MR_BOW_NEAR': (0, 100), 'MR_BOW_DIR': (0, 1), 'MR_LAMP_WARM': (1, 5), 'MR_LAMP_CAP': (4, 64), 'MR_LAMP_GOLD': (0, 0.8), 'MR_ADD_HAZE_NIGHT': (0, 1), 'MR_ADD_AMAX': (0.05, 1), 'MR_ADD_GAIN_NIGHT': (0.5, 3), 'MR_LIT_SKYLIGHT': (0, 2),
     'MR_ATTEN_LEVEL': (0, 1.5), 'MR_TOP_FADE': (0.02, 1), 'MR_OCC_ERODE': (0, 4),
     'MR_WIND_SPEED_BASE': (0, 8), 'MR_WIND_REF': (2, 30), 'MR_WIND_TILT': (0, 2), 'MR_WIND_DRIZZLE': (0, 1), 'MR_WIND_MAX_TAN': (0.3, 3),
     'MR_WIND_ENGINE_RWS': (5, 60),
@@ -236,6 +236,32 @@ HELP = {
                     'the sky below every roof and crown edge).\n0 = every drop lit alike, no bright band at edges.',
     'MR_ADD_BLOOM_T': 'Light only, MR_ADD_BLOOM above 0: only bloom above this multiple of the screen mean lights a '
                       'drop. 0 = all of it.',
+    'MR_LAMP_GAIN': 'Light only: warm light of lamps, fire and windows on the drops.\n0 = off; higher = drops near a '
+                    'lamp glow more.',
+    'MR_LAMP_WARM': 'Light only: how much redder than green / blue a light must be to count as a lamp.\nLower = more '
+                    'of the window light, but a red sky may light roof edges again; higher = only deep orange fire.',
+    'MR_LAMP_CAP': 'Light only: soft cap of the lamp light (a drop without a lamp has about 2).',
+    'MR_OPT_SLOT': 'Cost: 1 = skip the second sector of a pixel where its blend weight is 0 (same picture, ~a third '
+                   'less drop work).',
+    'MR_OPT_HASH': 'Cost: 1 = the random values of a drop come from 3 hashes instead of 9 (same statistics, another '
+                   'drop pattern; much cheaper on GTX 10xx cards).',
+    'MR_OPT_NOISE': 'Cost: 1 = the smooth noises (depth fade, curtains) use a one-multiply hash.',
+    'MR_SEC_EDGE': 'Cost: width of the blend between the 32 rain sectors. 0.3 = wide (today), higher = narrower and '
+                   'cheaper; sector borders may show.',
+    'MR_GRIDS': 'Cost: column grids per sector (4 = today). Fewer = cheaper; the drop count is kept.',
+    'MR_CELLS': 'Cost: cells tested per column (3 = today). 2 cuts the longest streaks.',
+    'MR_OCC_TAPS': 'Cost: taps of the occlusion map (5 = cross, 1 = centre only: rain may leak around windows).',
+    'MR_RULER': 'Dev: 1 = no drops at all (measures the cost of everything else).',
+    'MR_DROP_FAR': 'Cost: layers farther than this (metres) draw no drops, only the veil (MR_VEIL).',
+    'MR_BOW': 'Experiment: rainbow in sunlit rain, 40-42 deg around the point opposite the sun.\n0 = off; higher = '
+              'stronger bow.',
+    'MR_BOW_SECOND': 'Rainbow: share of the fainter secondary bow (50-53 deg, colours reversed).',
+    'MR_BOW_INNER': 'Rainbow: brighter glow inside the main bow.',
+    'MR_BOW_DIR': 'Rainbow: 1 = view direction from the screen position (right for every rain layer), 0 = from the rain '
+                  'cylinder.',
+    'MR_BOW_NEAR': 'Rainbow: the bow fades in over this distance of the rain layer (metres); the nearest layers put it '
+                   'in the wrong place.',
+    'MR_LAMP_GOLD': 'Light only: least green in the lamp light. 0.35 = orange, higher = more yellow.',
     'MR_ADD_HAZE_NIGHT': 'Light only: how much of the sky weight (MR_ADD_HAZE) stays at night. 0 = none: drops in '
                          'front of the night sky are as strong as in front of walls.',
     'MR_ADD_AMAX': 'Light only: cap on the opacity that sets how much light a drop adds (1 = no cap). Big near '
