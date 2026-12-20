@@ -2,115 +2,128 @@
 
 # MoodyRain
 
-**Rain in *Kingdom Come: Deliverance II* that falls like rain — not like a few textured walls sliding around you.**
+<p align="center"><img src="docs/img/rain_banner.jpg" alt="MoodyRain for Kingdom Come: Deliverance II"></p>
 
-**MoodyRain** reworks the `SceneRain` shader: instead of a tiled streak texture, every rain drop is generated individually, with its own position, length, speed and brightness. Rain finally has depth, randomness and parallax. No more stacked sheets that each lean in their own direction, no more dotted lines of identical drops, no more rain that walks along with you, and no rain that vanishes in daylight.
+**Vanilla rain is a pattern around your head. This is rain.**<br>
+Every drop its own · Drizzle to downpour · Follows the wind · Dry under roofs · Lantern light at night
 
-> **Best together with [MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** (believable weather changes and real drizzle on grey days, which MoodyRain draws as fine, sparse rain) and **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** (volumetric clouds that read as real weather). All three work on their own.
+[**Download on Nexus Mods**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064) · [Before you download](#before-you-download) · [Install](#install) · [Changelog](CHANGELOG.md)
 
----
+## What you will see
 
-## Why MoodyRain? (The Problem It Solves)
+MoodyRain replaces the game's rain shader. No texture, no sheets: the rain is made of single drops that belong to the world around you.
 
-Vanilla rain is a handful of cylinders drawn around the camera, all wearing the same streak texture. Once you notice it, you can't unsee it:
-- **Readable layers**: every layer is tilted in its *own* direction (a "wobble" with a per-layer phase), so you see distinct slanted and vertical planes.
-- **Sliding walls**: the texture scrolls sideways on cylinders of different radii — the layers rotate around you like walls at different speeds.
-- **Rain walks with you**: the cylinders are glued to the camera, so walking does not move you *through* the rain.
-- **Lock-step drops**: every drop of a layer falls at exactly the same speed; the vertically repeating texture lines drops up into long dotted lines.
-- **Thick lines**: the same texture grid on every layer lines identical streaks up into thicker, obviously fake lines.
+### No more rain wallpaper
+Vanilla wraps the same streak texture around the camera a few times, and every sheet leans its own way. Once you have seen it, you keep seeing it. MoodyRain draws **every drop on its own**, with its own place, length, speed and brightness. Nothing repeats, nothing lines up.
 
----
+<p align="center"><img src="docs/img/rain_drops.jpg" alt="No more rain wallpaper"></p>
+<p align="center"><sub>Drawn sketch of the idea, not a screenshot.</sub></p>
 
-## Key Features
+### You move through it
+The rain stands in the world instead of sticking to the camera. Near drops pass you faster than far ones, the wind leans them, and **at a gallop the rain comes at you**.
 
-### 1. Procedural Rain Drops
-- No streak texture anymore: the shader generates **every drop individually** with a random position, length, width and brightness. Most drops are small, with a few big ones up close.
-- **Motion-blur length**: fast drops leave longer streaks than slow ones, like on a real camera exposure.
-- **Nothing repeats**: every drop has its own hash and nothing tiles sideways, so there are no dotted lines and no thick lines. While falling, a column only repeats its pattern after far more than you can see, so big drops never come back at the same spot.
-- Far drops are widened to the pixel size instead of flickering, so the background reads as haze.
+### You see what you hear
+The game's rain sound steps up in five stages. So does the picture now: first drops, light rain, rain, heavy rain, downpour. **Every step you hear is one you see.**
 
-### 2. Parallel Rain in the Wind
-- All layers now lean in the **same** direction, with a third of the vanilla wobble. No more criss-crossing planes.
-- **Rain in the wind**: the slant follows the real wind strength (the engine leans the rain only 2–11° at normal winds) and swings with slow gusts; every streak grid gets its own slightly different angle, and faint curtains drift through the rain. Drizzle leans much less than a downpour (a storm leans about 20°), and the strongest slants are softly limited.
-- **With MoodyWeather** the slant follows the weather: storms lean the rain more, overcast and fog let it fall steeper, and the angle changes smoothly with every weather blend.
-- The vanilla sideways drift is removed, so layers no longer rotate around you.
+### It stays outside
+Drops fade out below roofs and in the lee of walls. No rain under the porch, no rain bleeding through the window onto the wall of the inn.
 
-### 3. World-Anchored Parallax
-- The rain is anchored in **world space**: walking sideways, near drops pass you faster than far ones.
-- **Depth field**: each layer is treated as a slice through a world-fixed rain volume — walking or riding forward, drops fade in as you reach them and fade out as you pass them.
+### Night rain by lantern light
+Lanterns, torches, fires and lit windows give the drops around them their warm light. Away from them the night stays dark. **Back and stronger in 1.5.0.**
 
-### 4. Independent Columns
-- The rain is split into narrow columns, each with its **own fall speed (0.625×–1.375×)**, so drops no longer fall in lock-step.
-- Every layer gets its own random seed and a slightly different fall speed (±12 %).
+## Before you download
 
-### 5. Sky-Lit Drops, Day & Night
-- **Lit by the sky**: drops only add light to what is behind them, and their brightness follows the game's own light measurement, not what happens to be on screen. The rain keeps its look when you turn or look up, also in town at dusk. Drops show as light streaks against trees and walls and stay visible in front of the day sky; never dark, dirty streaks or a flat grey veil.
-- **Drops act like small lenses**: the core picks up the brighter light from above and the rim stays darker, the way a backlit drop looks.
-- **Day and night** follow the real scene brightness, so rain at night stays subtle.
+> [!WARNING]
+> - **Manual install, about two minutes.** It replaces an engine file, so Vortex and the in-game mod list cannot load it. You copy one file and add one line.
+> - **One rain shader at a time.** Does not work together with mods that replace `PostEffectsGame`, such as *Better Rain* or *Rain Lighting Fix*.
+> - **It costs GPU time, but only while it rains:** about 0.75 ms per frame in a storm (RTX 5070 Ti, 2560 × 1440, DLSS upscaling), vanilla rain about 0.1 ms.
+> - **Older cards pay much more.** A player with a GTX 1060 went from 31 to 20 fps in the rain with an earlier version. 1.5.0 costs about a third less on an RTX 5070 Ti; on an old card that is not measured.
+> - **Below about 80 rendered fps the rain leans earlier and stronger when you ride** (generated frames do not count). Too much? Take the *No Fly-By Drops* file.
 
-### 6. Drizzle to Downpour
-- **Rain that looks like it sounds**: the look goes through five levels placed where the game's rain sound steps up: **drizzle** is sparse, fine and short, **light rain** fuller, then rain and heavy rain, up to a **downpour** dense with bigger drops, longer streaks and more of the rare long bright streaks. Every step you hear is one you see.
-- The lowest intensities the game draws are real drizzle, made for MoodyWeather's grey drizzle days.
+Works with every regular `Mods` folder mod.
 
-### 7. Even Rain, Dry Interiors, Rain Shadow
-- The rain has the same strength in every view direction (vanilla thinned it out when you looked up).
-- Inside houses, rain no longer bleeds around windows and doors onto the walls.
-- **Rain shadow**: drops below roofs and in the lee of walls fade out, so slanted rain no longer seems to come out of house walls or fall under porch roofs.
+## Install
 
-### 8. Atmospheric Distance
-- Distant drops are softer and a bit denser, so the background reads as rain haze instead of sharp lines.
+| File | What it does |
+|---|---|
+| **Main file** | the rain leans towards you when you gallop |
+| **Optional: No Fly-By Drops** | the same mod, the rain looks the same at every speed |
 
-### 9. Rain That Ebbs & Leans
-- **Soft rain end**: when the rain stops, the drops thin out and fade along with the rain sound instead of popping off at once.
-- **Leaning into your ride**: at a gallop the falling drops lean towards you, a little at normal speed and clearly at full speed; on foot and at a trot they fall as always. Not your thing? Take the *No Fly-By Drops* version (see Installation).
+1. **Extract the zip into your game folder**, the one that contains `Bin`, `Data` and `Engine`. Everything lands in `Engine`.
+2. **Open `Data\pak.cfg` in Notepad.** Directly below the line `engine\shadersbin.pak` add this line and save.
+   ```
+   engine\MoodyRain.pak
+   ```
+3. **Start the game.** The first start compiles the rain shaders once (a short hitch at most).
 
----
+> [!TIP]
+> Rain looks like before? Then the line in `pak.cfg` is missing or sits above `engine\shadersbin.pak`.
 
-## Installation
+<details>
+<summary><b>Uninstall and update</b></summary>
 
-1. Download `MoodyRain-x.y.z.zip` from [Nexus Mods](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064) and extract it into your game folder (the one containing `Bin`, `Data` and `Engine`). Everything lands in `Engine\`: `MoodyRain.pak` plus `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md`; nothing is added to the game folder itself.
-2. Open `Data\pak.cfg` in Notepad and add the line `engine\MoodyRain.pak` directly below `engine\shadersbin.pak`, then save.
-3. Start the game. The first launch compiles the rain shaders once.
+- **Uninstall:** Remove the line `engine\MoodyRain.pak` from `Data\pak.cfg` and delete `Engine\MoodyRain.pak` and the two `Engine\MoodyRain_*` text files. The game rebuilds its own rain on the next start.
+- **Updating or switching files:** extract the new zip over the old one, the `pak.cfg` line stays.
+- **After a game update:** Steam may restore `pak.cfg`, just add the line again. If a patch changes the rain shader, wait for an update of MoodyRain.
+- **Coming from 1.0.x:** old versions left files in the game folder itself. You can delete `MoodyRain_README.txt`, `MoodyRain_CHANGELOG.md`, `Install MoodyRain.bat`, `Uninstall MoodyRain.bat`, `Data\pak.cfg.moodyrain_backup`, and `README.txt` / `CHANGELOG.md` if they start with "MoodyRain".
 
-**Two versions**: in the main file the rain leans towards you when you gallop; in the optional file *MoodyRain - No Fly-By Drops* (`MoodyRain-x.y.z-NoFlyBy.zip`) it looks the same at every speed. Both install the same `Engine\MoodyRain.pak`, so you switch by extracting the other zip over it (the `pak.cfg` line stays). The lean is tuned for ~80 rendered fps: with frame generation or a lower frame rate it comes earlier and stronger.
+</details>
 
-**With an AI assistant**: download the zip, then give your assistant this sentence (the guide, [AGENT_INSTALL.md](AGENT_INSTALL.md), covers all three Moody mods):
+<details>
+<summary><b>Let an AI assistant do it</b></summary>
+
+Download the zip, then give an assistant that can work with files on your PC this sentence. The [guide](AGENT_INSTALL.md) covers MoodyRain, MoodyClouds and MoodyWeather: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.
 
 > Install MoodyRain for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyRain/blob/main/AGENT_INSTALL.md
 
-**Uninstall**: remove that line from `Data\pak.cfg` and delete `Engine\MoodyRain.pak` (and the two `Engine\MoodyRain_*` text files). **After a game update**: Steam may restore `pak.cfg` — just add the line again.
+</details>
 
-**Updating from 1.0.x**: extract the new zip over the old one (the `pak.cfg` line stays). Older versions put their files into the game folder itself; you can delete them there: `MoodyRain_README.txt` and `MoodyRain_CHANGELOG.md` (1.0.2), or `README.txt` and `CHANGELOG.md` (only if they start with "MoodyRain"), `Install MoodyRain.bat`, `Uninstall MoodyRain.bat` and `Data\pak.cfg.moodyrain_backup` (1.0.0 / 1.0.1).
+## The full list
 
-> MoodyRain overrides engine files, so it is **not** a `Mods\` folder mod — Vortex and the in-game mod list cannot load it. Do not combine it with other mods that replace the rain shader or `PostEffectsGame` (e.g. *Better Rain*).
+**The drops**
+- Random position, length, width and brightness for every drop; most are small, a few big ones come close.
+- Fast drops leave longer streaks than slow ones, as on a real camera.
+- Narrow columns fall at their own speed, so drops never fall in lockstep.
+- Far drops soften into rain haze instead of flickering.
 
----
+**Wind and movement**
+- All layers share one slant that follows the real wind and swings with slow gusts; faint curtains drift through.
+- Drizzle leans less than a downpour, a storm about 20 degrees.
+- With MoodyWeather the slant follows the weather: storms lean the rain more, fog lets it fall steeper.
+- Walking or riding forward, drops fade in as you reach them and fade out as you pass.
 
-## Performance & Tested Setup
+**Light**
+- Drops only add light and follow the game's own light measurement: the rain keeps its look when you turn or look up.
+- Visible in front of the day sky, light streaks against trees and walls, never a grey veil or dark streaks.
+- By day lamps add next to nothing; at night they light the drops around them.
 
-MoodyRain only runs while it rains: it replaces the vanilla rain pixel shader and adds no new render pass. Rain pixels hidden behind geometry skip the drop generation. Every rain pixel generates its drops instead of reading one texture, so the cost grows with how much of the screen the rain covers (more in a downpour or when you look up). Measured with 1.3.0 in a downpour near Trosky (MoodyBench, the whole rain pass on minus off, per rendered frame, RTX 5070 Ti, 2560 × 1440): about **1.1 ms** looking ahead and **1.2 ms** looking up at the sky (1.2.0: about 1.0 ms; the five rain levels add a little, pixels without a drop skip the lighting; 1.4.0 is not measured yet). Vanilla rain costs about 0.15 ms there. Reports with your GPU and resolution are welcome.
+**Strength**
+- Five looks placed where the rain sound steps up, with bigger drops and more bright streaks in heavy rain.
+- The lowest level is real drizzle, made for MoodyWeather's grey days.
+- When the rain stops, the drops thin out with the sound instead of popping off.
+- The same rain in every view direction (vanilla thins out when you look up).
 
-**Developed and tested on**
-| | |
+## Performance
+
+Whole rain pass, on minus off, per rendered frame, in a downpour near Trosky (RTX 5070 Ti, 2560 × 1440, DLSS upscaling, game 1.5.6).
+
+|  | Vanilla | Version 1.4.0 | Version 1.5.0 |
+|---|---|---|---|
+| Looking ahead | 0.1 ms | 1.1 ms | **0.75 ms** |
+| Looking up | 0.1 ms | 1.2 ms | **0.75 ms** |
+
+Measured with a test build whose lamp light was weaker than in the release; that is one number in the shader, not extra work. No cost while it does not rain. Numbers from your GPU are welcome.
+
+## The Moody family
+
+Made to be played together, each one works on its own.
+
+| Mod | |
 |---|---|
-| GPU | NVIDIA GeForce RTX 5070 Ti |
-| Resolution | 2560 × 1440, DLSS upscaling |
-| Game | KCD2 1.5.6, Volumetric Effects on Ultra |
+| [**MoodyClouds**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106) ([source](https://github.com/BaCheetah/MoodyClouds)) | volumetric clouds with bodies, glowing edges and storm towers |
+| [**MoodyWeather**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108) ([source](https://github.com/BaCheetah/MoodyWeather)) | weather that builds up, breaks and clears instead of rolling dice |
 
----
-
-## Recommended Mod Combos
-
-| Mod | Why | Notes |
-|---|---|---|
-| **[MoodyWeather](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108)** ([source](https://github.com/BaCheetah/MoodyWeather), sister mod) | Believable weather changes and drizzle on grey days, which MoodyRain draws as fine rain | Regular `Mods\` folder mod, no conflict. |
-| **[MoodyClouds](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106)** ([source](https://github.com/BaCheetah/MoodyClouds), sister mod) | Billowing clouds, storm towers and distant rain shafts above the rain | Changes only the cloud shader, so no conflict with MoodyRain. Replaces *Bohemian Skies* (both replace `Clouds.cfx`, use one of them). |
-
-**Not compatible**: mods that replace `PostEffectsGame` — e.g. *Better Rain*, *Rain Lighting Fix* (ships its own `posteffectsgame.cfxb`). Only one of them can win.
-
----
-
-## Source Code & How to Build Yourself
+## Build it yourself
 
 This repository contains **only MoodyRain's own code**. Warhorse's shader source is never stored here: the shader change ships as [`src/shader/SceneRain.patch.json`](src/shader/SceneRain.patch.json), which references the original lines only by position (pinned by the SHA-256 of the vanilla file) and contains just the new lines. The build reads the original file from *your* game installation.
 

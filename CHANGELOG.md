@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+- **Lamps Light the Rain Again**: at night, drops near lanterns, torches, fires and lit windows pick up their warm light again, stronger with your own torch. Only warm light counts, so the bright band below roof edges that 1.4.0 removed does not come back. By day lamps add next to nothing.
+- **Rain Costs a Third Less**: the drops are generated with far less arithmetic and drops that would not be visible are skipped. A storm costs about 0.75 ms instead of 1.1 to 1.2 ms (RTX 5070 Ti, 2560 × 1440); in blind comparisons the rain looked the same. Older cards such as the GTX 10 series should gain the most, but that is not measured (thanks for the performance report on Nexus).
+
 ## 1.4.0
 - **Steady Rain When You Look Around**: tilting or turning the camera made the rain brighten and fade, and drops just below roof edges and treetops lit up. Drops now only add light to what is behind them, and their brightness follows the game's exposure alone instead of what happens to be on screen, so the rain keeps its look at every angle, also with the bobbing camera of a trotting horse.
 - **Rain You Can See Against the Sky**: drops in front of the bright day sky are lifted by their own distance weight, so you see the rain when you look up, without a visible step at roof edges. Far hills in the rain haze count nearly as sky, so drops no longer change colour at the horizon (thanks for the report and the screenshots on Nexus).

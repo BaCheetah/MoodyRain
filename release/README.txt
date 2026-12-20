@@ -1,52 +1,60 @@
-MoodyRain - rain that falls like rain, for Kingdom Come: Deliverance II
-Nexus:  https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064
-Source: https://github.com/BaCheetah/MoodyRain
+MoodyRain
+=========
+Vanilla rain is a pattern around your head. This is rain.
 
-Best together with its sister mods MoodyWeather (weather changes and drizzle on grey days) and
-MoodyClouds (volumetric clouds). All three work on their own:
-MoodyWeather: https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108
-MoodyClouds:  https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106
 
 INSTALL
-  1. Extract this zip into your KCD2 game folder (the folder that contains Bin, Data and Engine),
-     e.g. ...\steamapps\common\KingdomComeDeliverance2
-     -> everything lands in the Engine folder: MoodyRain.pak, plus MoodyRain_README.txt and
-        MoodyRain_CHANGELOG.md next to it. Nothing is added to the game folder itself.
-  2. Open Data\pak.cfg with Notepad. Directly below the line
-         engine\shadersbin.pak
-     add this new line and save:
-         engine\MoodyRain.pak
-  3. Start the game. The first start after installing compiles the rain shaders once (a short hitch at most).
+-------
+  1. Extract the zip into your game folder, the one that contains Bin, Data and Engine.
+     Everything lands in Engine.
+  2. Open Data\pak.cfg in Notepad. Directly below the line engine\shadersbin.pak add this
+     line and save.
 
-TWO VERSIONS
-  Main file:     MoodyRain-x.y.z.zip          the rain leans towards you when you gallop
-  Optional file: MoodyRain-x.y.z-NoFlyBy.zip  the same mod, the rain looks the same at every speed
-  Both install the same Engine\MoodyRain.pak: to switch, extract the other zip and let it overwrite
-  the pak (the pak.cfg line stays). The lean is tuned for ~80 rendered fps; with frame generation
-  or a lower frame rate it comes earlier and stronger.
+         engine\MoodyRain.pak
+
+  3. Start the game. The first start compiles the rain shaders once (a short hitch at most).
+  Rain looks like before? Then the line in pak.cfg is missing or sits above
+  engine\shadersbin.pak.
+
+TWO FILES
+---------
+  - Main file: the rain leans towards you when you gallop
+  - Optional: No Fly-By Drops: the same mod, the rain looks the same at every speed
+
+GOOD TO KNOW
+------------
+  - Manual install, about two minutes. It replaces an engine file, so Vortex and the in-game
+    mod list cannot load it. You copy one file and add one line.
+  - One rain shader at a time. Does not work together with mods that replace
+    PostEffectsGame, such as Better Rain or Rain Lighting Fix.
+  - It costs GPU time, but only while it rains: about 0.75 ms per frame in a storm (RTX 5070
+    Ti, 2560x1440, DLSS upscaling), vanilla rain about 0.1 ms.
+  - Older cards pay much more. A player with a GTX 1060 went from 31 to 20 fps in the rain
+    with an earlier version. 1.5.0 costs about a third less on an RTX 5070 Ti; on an old
+    card that is not measured.
+  - Below about 80 rendered fps the rain leans earlier and stronger when you ride (generated
+    frames do not count). Too much? Take the No Fly-By Drops file.
+  - Works with every regular Mods folder mod.
 
 UNINSTALL
-  Remove the line "engine\MoodyRain.pak" from Data\pak.cfg and delete Engine\MoodyRain.pak
-  (and Engine\MoodyRain_README.txt / Engine\MoodyRain_CHANGELOG.md).
-  The game rebuilds its original rain shaders on the next start.
+---------
+  Remove the line engine\MoodyRain.pak from Data\pak.cfg and delete Engine\MoodyRain.pak and
+  the two Engine\MoodyRain_ text files. The game rebuilds its own rain on the next start.
 
-UPDATING FROM 1.0.x
-  Extract the new zip as above and let it overwrite Engine\MoodyRain.pak; the pak.cfg line stays.
-  Older versions put their files into the game folder itself. You can delete them there:
-    MoodyRain_README.txt, MoodyRain_CHANGELOG.md                     (1.0.2)
-    README.txt, CHANGELOG.md (only if they start with "MoodyRain"),
-    Install MoodyRain.bat, Uninstall MoodyRain.bat,
-    Data\pak.cfg.moodyrain_backup                                    (1.0.0 and 1.0.1)
+UPDATE
+------
+  - Updating or switching files: extract the new zip over the old one, the pak.cfg line
+    stays.
+  - After a game update: Steam may restore pak.cfg, just add the line again. If a patch
+    changes the rain shader, wait for an update of MoodyRain.
+  - Coming from 1.0.x: old versions left files in the game folder itself. You can delete
+    MoodyRain_README.txt, MoodyRain_CHANGELOG.md, Install MoodyRain.bat, Uninstall
+    MoodyRain.bat, Data\pak.cfg.moodyrain_backup, and README.txt / CHANGELOG.md if they
+    start with "MoodyRain".
 
-AFTER A GAME UPDATE
-  Steam may restore Data\pak.cfg - just add the line again.
-  If a game patch changes the rain shader, wait for a MoodyRain update (the old one simply stops applying
-  or rain may look off; uninstalling always restores vanilla).
-
-NOTES
-  - Not a Mods\ folder mod: it overrides engine files, so Vortex / the in-game mod list cannot load it.
-    Install manually as described above.
-  - The line must come after engine\shadersbin.pak, otherwise the vanilla shader wins.
-  - Do not combine with other mods that replace the rain shader or PostEffectsGame (e.g. "Better Rain").
-  - The lean at a gallop is tuned for ~80 rendered fps; generated frames do not count
-    (too much? take the NoFlyBy version, see TWO VERSIONS).
+LINKS
+-----
+  MoodyRain     https://www.nexusmods.com/kingdomcomedeliverance2/mods/4064
+  Source        https://github.com/BaCheetah/MoodyRain
+  MoodyClouds   https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106
+  MoodyWeather  https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108

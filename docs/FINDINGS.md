@@ -771,3 +771,6 @@ view, same fixed camera):
   cannot be told apart. Only play in HDR and motion can judge it.
 - **Gain 10 installed for play** (`fcb64bb3`, 2026-12-19 16:59), on the measured steps above, not on a look verdict. Stills in a lane at 13 h and 20:48 and against a red sky at 20:36: no bright band at roof edges or
   crowns seen. The sweep clips by day were too noisy to measure it.
+- **Adopted into the patch as 1.5.0 (2026-12-20)**: the values of `fcb64bb3` (level 1, `MR_LAMP_WARM` 1.5, `MR_LAMP_GAIN` 10), which the user
+  played with since 2026-12-19. Check: the four scene rain shaders in the user cache of the play install are DXIL-identical to the
+  release build. `NoFlyBy` of 1.5.0 not seen in game. Cost: `win` (gain 3) of section 25, gain 10 not measured on its own.
