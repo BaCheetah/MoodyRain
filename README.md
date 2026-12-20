@@ -130,6 +130,7 @@ Made to be played together, each one works on its own.
 |---|---|
 | [**MoodyClouds**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4106) ([source](https://github.com/BaCheetah/MoodyClouds)) | volumetric clouds with bodies, glowing edges and storm towers |
 | [**MoodyWeather**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4108) ([source](https://github.com/BaCheetah/MoodyWeather)) | weather that builds up, breaks and clears instead of rolling dice |
+| [**MoodyLUT**](https://www.nexusmods.com/kingdomcomedeliverance2/mods/4188) ([source](https://github.com/BaCheetah/MoodyLUT)) | calm colours and deep nights, only for HDR and made for OLED |
 
 ## Build it yourself
 
