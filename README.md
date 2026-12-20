@@ -13,6 +13,8 @@ Every drop its own · Drizzle to downpour · Follows the wind · Dry under roofs
 
 MoodyRain replaces the game's rain shader. No texture, no sheets: the rain is made of single drops that belong to the world around you.
 
+<sub>Pictures marked HDR glow on an HDR display in Chrome or Edge and look normal everywhere else.</sub>
+
 ### No more rain wallpaper
 Vanilla wraps the same streak texture around the camera a few times, and every sheet leans its own way. Once you have seen it, you keep seeing it. MoodyRain draws **every drop on its own**, with its own place, length, speed and brightness. Nothing repeats, nothing lines up.
 
@@ -22,6 +24,9 @@ Vanilla wraps the same streak texture around the camera a few times, and every s
 ### You move through it
 The rain stands in the world instead of sticking to the camera. Near drops pass you faster than far ones, the wind leans them, and **at a gallop the rain comes at you**.
 
+<p align="center"><img src="docs/img/rain_barn.jpg" alt="You move through it"></p>
+<p align="center"><sub>Heavy rain, brightened for the page. HDR.</sub></p>
+
 ### You see what you hear
 The game's rain sound steps up in five stages. So does the picture now: first drops, light rain, rain, heavy rain, downpour. **Every step you hear is one you see.**
 
@@ -30,6 +35,9 @@ Drops fade out below roofs and in the lee of walls. No rain under the porch, no 
 
 ### Night rain by lantern light
 Lanterns, torches, fires and lit windows give the drops around them their warm light. Away from them the night stays dark. **Back and stronger in 1.5.0.**
+
+<p align="center"><img src="docs/img/rain_lanterns.jpg" alt="Night rain by lantern light"></p>
+<p align="center"><sub>Kutná Hora at night, brightened for the page.</sub></p>
 
 ## Before you download
 
