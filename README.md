@@ -24,8 +24,8 @@ Vanilla wraps the same streak texture around the camera a few times, and every s
 ### You move through it
 The rain stands in the world instead of sticking to the camera. Near drops pass you faster than far ones, the wind leans them, and **at a gallop the rain comes at you**.
 
-<p align="center"><img src="docs/img/rain_barn.jpg" alt="You move through it"></p>
-<p align="center"><sub>Heavy rain, brightened for the page. HDR.</sub></p>
+<p align="center"><img src="docs/img/rain_field.jpg" alt="You move through it"></p>
+<p align="center"><sub>Heavy rain on a field path, brightened for the page. HDR.</sub></p>
 
 ### You see what you hear
 The game's rain sound steps up in five stages. So does the picture now: first drops, light rain, rain, heavy rain, downpour. **Every step you hear is one you see.**
@@ -38,6 +38,23 @@ Lanterns, torches, fires and lit windows give the drops around them their warm l
 
 <p align="center"><img src="docs/img/rain_lanterns.jpg" alt="Night rain by lantern light"></p>
 <p align="center"><sub>Kutná Hora at night, brightened for the page.</sub></p>
+
+<details>
+<summary><b>4 more pictures in real HDR. Brightened for the page.</b></summary>
+
+<p align="center"><img src="docs/img/rain_lane.jpg" alt="An alley in Kutná Hora."></p>
+<p align="center"><sub>An alley in Kutná Hora.</sub></p>
+
+<p align="center"><img src="docs/img/rain_village.jpg" alt="A village in the rain."></p>
+<p align="center"><sub>A village in the rain.</sub></p>
+
+<p align="center"><img src="docs/img/rain_dusk.jpg" alt="Early evening, the first windows are lit."></p>
+<p align="center"><sub>Early evening, the first windows are lit.</sub></p>
+
+<p align="center"><img src="docs/img/rain_torch.jpg" alt="A torch on wet cobbles."></p>
+<p align="center"><sub>A torch on wet cobbles.</sub></p>
+
+</details>
 
 ## Before you download
 
