@@ -19,7 +19,7 @@ INSTALL
 TWO FILES
 ---------
   - Main file: the rain leans towards you when you gallop
-  - Optional: No Fly-By Drops: the same mod, the rain looks the same at every speed
+  - No Fly-By Drops: the same mod, the rain looks the same at every speed
 
 GOOD TO KNOW
 ------------
@@ -45,6 +45,10 @@ UPDATE
 ------
   - Updating or switching files: extract the new zip over the old one, the pak.cfg line
     stays.
+  - Still the old look after an update? Clear the shader cache: close the game and delete
+    the folder Saved Games\kingdomcome2\shaders\cache in your Windows user folder; the game
+    builds it again (the first minutes can stutter). On AMD also reset the driver's cache:
+    AMD Software, Settings, Graphics, Advanced, Reset Shader Cache.
   - After a game update: Steam may restore pak.cfg, just add the line again. If a patch
     changes the rain shader, wait for an update of MoodyRain.
   - Coming from 1.0.x: old versions left files in the game folder itself. You can delete

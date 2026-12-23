@@ -774,3 +774,13 @@ view, same fixed camera):
 - **Adopted into the patch as 1.5.0 (2026-12-20)**: the values of `fcb64bb3` (level 1, `MR_LAMP_WARM` 1.5, `MR_LAMP_GAIN` 10), which the user
   played with since 2026-12-19. Check: the four scene rain shaders in the user cache of the play install are DXIL-identical to the
   release build. `NoFlyBy` of 1.5.0 not seen in game. Cost: `win` (gain 3) of section 25, gain 10 not measured on its own.
+
+## 26. Lite on 1.5.0 (2026-12-21, MoodyBot night 14 X9, dev pak `e60105bd`, nothing measured for cost)
+- 1.5.0 + `MR_GRIDS` 2, `MR_CELLS` 2, `MR_SEC_EDGE` 0.45, `MR_SHADOW` 0, `MR_OCC_TAPS` 1, `MR_CURTAIN` 0 (lamp light kept).
+  Tour stills (`k_treeline_downpour`, `k_street_night_rain`) against the installed full build, blind (Fable): in the
+  downpour the Lite take showed more visible streaks than the full take (take variance of the weather, the full build
+  draws more drops); the night street too dark to judge at sheet size. No visible loss found. Test pak and note in
+  MoodyBot `notes/night14/lite/`.
+- Release-style build since 2026-12-22: variant `Lite` in `tools/build.py` (`dist/MoodyRain-1.5.0-Lite.zip`, pak `d06a13ba`), shader
+  code and values equal to `e60105bd`. Not run in game as this build. Open before a release: cost on 1.5.0, night rain at
+  lamps, page text.

@@ -26,7 +26,11 @@ MOD = shader.ShaderMod(ROOT, 'MoodyRain', 'MR',
                        cfx='Shaders/HWScripts/CryFX/PostEffectsGame.cfx',
                        cfxb='Shaders/Cache/D3D12/posteffectsgame.cfxb',
                        patch='src/shader/SceneRain.patch.json',
-                       variants={'NoFlyBy': {'MR_FLY_P': '0.0f', 'MR_MOVE_TILT': '0.0f'}})
+                       variants={
+                           'NoFlyBy': {'MR_FLY_P': '0.0f', 'MR_MOVE_TILT': '0.0f'},
+                           # for slow cards (FINDINGS "Lite on 1.5.0"): fewer drop layers, no rain shadow, no curtains
+                           'Lite': {'MR_GRIDS': '2.0f', 'MR_CELLS': '2.0f', 'MR_SEC_EDGE': '0.45f', 'MR_SHADOW': '0.0f',
+                                    'MR_OCC_TAPS': '1.0f', 'MR_CURTAIN': '0.0f'}})
 
 # names the other tools (tuner.py, build_dev.py) use
 CFX, CFXB, PKG, DIST, PAK_NAME = MOD.cfx, MOD.cfxb, MOD.pkg, MOD.dist, MOD.pak_name
