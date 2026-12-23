@@ -784,3 +784,18 @@ view, same fixed camera):
 - Release-style build since 2026-12-22: variant `Lite` in `tools/build.py` (`dist/MoodyRain-1.5.0-Lite.zip`, pak `d06a13ba`), shader
   code and values equal to `e60105bd`. Not run in game as this build. Open before a release: cost on 1.5.0, night rain at
   lamps, page text.
+
+## 27. Lite in motion against 1.5.0 (2026-12-23 11:08-11:48, MoodyBot night 15 block C3, clouds Lite in the same takes)
+- Downpour at the tree line (17.6 h, rain 1.0) and the village street (20.6 h, rain 0.7), OBS PQ clips, frames side by side: Lite
+  (`d06a13ba`) and the full build could not be told apart; the one guess was wrong. In the street the rain is hardly visible in either
+  build at that light (window lamps only, no street lamp in view), so night rain at lamps was taken
+  again the same day: two fixed lanterns in Kuttenberg (22 h, rain 0.8, OBS PQ clip, brightened frames side by side): no difference between Lite and
+  the full build, glow on the wet ground and around the lanterns the same; single drops are hard to see in both.
+
+## 28. Cost of 1.5.0 and Lite (2026-12-23 12:29-13:37, MoodyBot night 15 block D, user's go)
+`clouds_cost.py --cvar r_Rain --weather foggy_storm --runs 2`, refocused state, Trosky `t_castle_glade`, 13 h, rain 1.0, clouds 1.2.0, RTX 5070 Ti,
+2560x1440; ms per frame, rain on minus off, mean of two runs (mixed / sky):
+- vanilla 0.20 / 0.13, **1.5.0 0.61 / 0.67, Lite 0.26 / 0.28**. So 1.5.0 costs about 0.45 ms more than the game's rain, Lite about 0.1 ms.
+- 1.5.0 is cheaper than 1.4.0 in night 13 (1.01-1.18, section 23) and than its own dev winner (0.71-0.79, section 25). The page says "about
+  0.75 ms in a storm, vanilla about 0.1": still on the safe side.
+- The two vanilla runs in the mixed view differ by 0.19 ms (0.29 / 0.10), so differences below 0.2 ms mean nothing here.
