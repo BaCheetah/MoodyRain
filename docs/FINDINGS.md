@@ -142,11 +142,13 @@ view, same fixed camera):
 ## 6. Gentler slant for drizzle, soft slant limit; wind over a weather blend (2026-12-06 evening, MoodyBot `experiments/wind_tilt.py`, dev pak `MR_DEBUG_VIEW` 1)
 - Request after playing the §5 candidate: blending foggy_storm → summer_overcast did not visibly change the rain
   angle; drizzle should lean less, the strongest slant a little less.
-- **The wind does not change during a blend**: `BlendTimeOfDay("summer_overcast", 1, true)` from foggy_storm at
+- **Corrected 2026-12-25: the wind does change during a real blend** (MoodyWeather FINDINGS §27: 2.9 → 4.3 → 2.1 m/s over 1 h). The
+  test below meant 1 game hour but passed 1 game second, so it only shows the wind after the blend.
+  `BlendTimeOfDay("summer_overcast", 1, true)` from foggy_storm at
   time ratio 60, 10 samples over 90 s real (1.5 game hours): `System.GetWind()` stayed at 1.70 m/s (x 0.47 → 0.55,
   y −1.63 → −1.61), slant 9.5-12.7° (gusts). The wind is set when a profile is set hard (`BlendTimeOfDay(p, 0)`):
   foggy_storm_B gave 3.04 m/s, then 5.71 m/s at the next set (same hour); foggy_storm 4.40 m/s, then 1.70 m/s;
-  foggy_drizzly 0.30 m/s. So the angle follows the wind of the last hard weather set, not the profile blended to.
+  foggy_drizzly 0.30 m/s. So in this test the angle followed the wind of the last hard weather set.
 - New values: `MR_WIND_DRIZZLE` 0.4 (share of the extra slant `MR_WIND_TILT × wind / MR_WIND_REF` in drizzle,
   rising with `rainHLo` to 1 at light rain, `MR_HEAVY_RAIN`), `MR_WIND_MAX_TAN` 1.0 (soft limit
   `tan = limit × tanh(slant / limit)`, after the gust factor). Computed without gusts, engine tilt included:
