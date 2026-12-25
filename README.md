@@ -176,6 +176,5 @@ The game does not compile shaders itself: without the compiled `posteffectsgame.
 | `tools/_moodykit/` | Shared build pipeline, a generated copy of the MoodySuite toolkit (edit it there, not here) |
 | `tools/make_patch.py` | Dev tool: regenerate the patch from a vanilla and a modded `.cfx` |
 | `tools/build_dev.py` | Dev build with the look values in a loose, tunable `MoodyRainTuning.cfi` |
-| `tools/tuner.py` / `MoodyRain Tuner.cmd` | Slider GUI for the look values: build, install, adopt into the release patch |
 | `release/` | Readme shipped in the zip (as `Engine/MoodyRain_README.txt`, next to the pak and `MoodyRain_CHANGELOG.md`) |
 | `nexus/` | Nexus Mods description (BBCode) |
