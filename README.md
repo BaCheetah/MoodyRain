@@ -98,7 +98,7 @@ Works with every regular `Mods` folder mod.
 <details>
 <summary><b>Let an AI assistant do it</b></summary>
 
-Download the zip, then give an assistant that can work with files on your PC this sentence. The [guide](AGENT_INSTALL.md) covers MoodyRain, MoodyClouds and MoodyWeather: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.
+Download the zip, then give an assistant that can work with files on your PC this sentence. The [guide](AGENT_INSTALL.md) covers MoodyRain, MoodyClouds, MoodyWeather and MoodyLUT: it uses only the zips from Nexus, touches only the mods' own files and backs up what it edits.
 
 > Install MoodyRain for Kingdom Come: Deliverance II from the zip in my Downloads folder, following https://github.com/BaCheetah/MoodyRain/blob/main/AGENT_INSTALL.md
 
